@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f766e">
+<title>Tema 3 · Misión 5 · WHERE: quédate solo con lo que buscas</title>
+<style>
+:root{--bg:#f3f8f7;--card:#fff;--tx:#10201e;--mut:#5f716e;--acc:#0f766e;--accp:#dcf3ef;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#dbe6e4;--code:#0f1d1b;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1312;--card:#14201e;--tx:#eef6f4;--mut:#93a8a4;--acc:#2dd4bf;--accp:#123b36;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#25332f;--code:#07100e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#134e48;border-left-color:#2dd4bf}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #2dd4bf;border-radius:6px;padding:0 6px;color:#2dd4bf;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#134e48}pre .slot.cur{background:#1d6b63}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.tw{overflow-x:auto;margin:10px -10px;-webkit-overflow-scrolling:touch}
+.tw .cap{font-family:var(--mono);font-size:12.5px;color:var(--mut);margin:0 10px 3px}
+table.t{border-collapse:collapse;font-family:var(--mono);font-size:12px;min-width:100%;background:var(--card)}
+table.t th{background:var(--acc);color:#fff;font-weight:600;text-align:left;padding:5px 5px;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--bor);padding:6px 5px;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{padding-left:10px}table.t th:last-child,table.t td:last-child{padding-right:10px}
+table.t.ancha{font-size:11px}table.t td.null{color:var(--mut);font-style:italic}
+table.t tr.pick{cursor:pointer}table.t tr.sel td{background:var(--accp)}
+table.t tr.ok td{background:var(--okp)}table.t tr.bad td{background:var(--badp)}table.t tr.falta td{box-shadow:inset 0 0 0 2px var(--amb)}
+table.t td.pk{text-decoration:underline;font-weight:700}
+.vacio-t{font-family:var(--mono);font-size:13px;color:var(--mut);padding:6px 0}
+.op.tabla{padding:8px}.op.tabla .tw{margin:2px 0}
+.op.tabla.ok,.op.tabla.bad{opacity:1}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>var SALIDAS = {"t3_base_empleados": {"cols": ["nombre", "puesto", "salario", "bonus", "dep_id"], "filas": [["Antonio Pérez", "presidente", "5000.0", "NULL", "10"], ["Carmen Ruiz", "director", "2975.0", "300.0", "20"], ["Juan García", "director", "2850.0", "250.0", "30"], ["Ana Martín", "director", "2450.0", "NULL", "10"], ["Julio Sanz", "analista", "3000.0", "NULL", "20"], ["Elena Gil", "analista", "3000.0", "NULL", "20"], ["Andrés López", "vendedor", "1600.0", "300.0", "30"], ["Pilar Moreno", "vendedor", "1250.0", "500.0", "30"], ["Luis Navarro", "vendedor", "1250.0", "1400.0", "30"], ["Sara Torres", "vendedor", "1500.0", "0.0", "30"], ["Diego Ramos", "dependiente", "1100.0", "NULL", "20"], ["Marta Díaz", "dependiente", "950.0", "NULL", "30"], ["Pablo Vega", "dependiente", "800.0", "NULL", "20"], ["Rosa Castro", "administrativo", "1300.0", "NULL", "10"], ["Lucía Romero", "analista", "2100.0", "NULL", "NULL"]], "error": null}, "t3_base_empleados_fechas": {"cols": ["nombre", "puesto", "fecha_contrato"], "filas": [["Antonio Pérez", "presidente", "1979-11-17"], ["Carmen Ruiz", "director", "1981-04-02"], ["Juan García", "director", "1981-05-01"], ["Ana Martín", "director", "1981-06-09"], ["Julio Sanz", "analista", "1987-04-19"], ["Elena Gil", "analista", "1981-12-03"], ["Andrés López", "vendedor", "1981-02-20"], ["Pilar Moreno", "vendedor", "1981-02-22"], ["Luis Navarro", "vendedor", "1981-09-28"], ["Sara Torres", "vendedor", "1981-09-08"], ["Diego Ramos", "dependiente", "1987-05-23"], ["Marta Díaz", "dependiente", "1981-12-03"], ["Pablo Vega", "dependiente", "1980-12-17"], ["Rosa Castro", "administrativo", "1982-01-23"], ["Lucía Romero", "analista", "1990-03-15"]], "error": null}, "t3m5_Vendedor_mayus": {"cols": ["nombre"], "filas": [], "error": null}, "t3m5_antes_jun81": {"cols": ["nombre", "fecha_contrato"], "filas": [["Antonio Pérez", "1979-11-17"], ["Carmen Ruiz", "1981-04-02"], ["Juan García", "1981-05-01"], ["Andrés López", "1981-02-20"], ["Pilar Moreno", "1981-02-22"], ["Pablo Vega", "1980-12-17"]], "error": null}, "t3m5_between": {"cols": ["nombre", "salario"], "filas": [["Ana Martín", "2450.0"], ["Andrés López", "1600.0"], ["Pilar Moreno", "1250.0"], ["Luis Navarro", "1250.0"], ["Sara Torres", "1500.0"], ["Rosa Castro", "1300.0"], ["Lucía Romero", "2100.0"]], "error": null}, "t3m5_bonus_igual_null": {"cols": ["nombre"], "filas": [], "error": null}, "t3m5_bonus_null": {"cols": ["nombre", "puesto"], "filas": [["Marta Díaz", "dependiente"]], "error": null}, "t3m5_bonus_tautologia": {"cols": ["nombre"], "filas": [["Carmen Ruiz"], ["Juan García"], ["Andrés López"], ["Pilar Moreno"], ["Luis Navarro"], ["Sara Torres"]], "error": null}, "t3m5_dep_distinto_30": {"cols": ["nombre", "dep_id"], "filas": [["Antonio Pérez", "10"], ["Carmen Ruiz", "20"], ["Ana Martín", "10"], ["Julio Sanz", "20"], ["Elena Gil", "20"], ["Diego Ramos", "20"], ["Pablo Vega", "20"], ["Rosa Castro", "10"]], "error": null}, "t3m5_dep_o_10": {"cols": ["nombre", "puesto"], "filas": [["Antonio Pérez", "presidente"], ["Ana Martín", "director"], ["Diego Ramos", "dependiente"], ["Marta Díaz", "dependiente"], ["Pablo Vega", "dependiente"], ["Rosa Castro", "administrativo"]], "error": null}, "t3m5_in": {"cols": ["nombre", "dep_id"], "filas": [["Antonio Pérez", "10"], ["Ana Martín", "10"], ["Rosa Castro", "10"]], "error": null}, "t3m5_like_a_minus": {"cols": ["nombre"], "filas": [["Antonio Pérez"], ["Ana Martín"], ["Andrés López"]], "error": null}, "t3m5_like_segunda_a": {"cols": ["nombre"], "filas": [["Carmen Ruiz"], ["Sara Torres"], ["Marta Díaz"], ["Pablo Vega"]], "error": null}, "t3m5_mayor_2500": {"cols": ["nombre"], "filas": [["Antonio Pérez"], ["Carmen Ruiz"], ["Juan García"], ["Julio Sanz"], ["Elena Gil"]], "error": null}, "t3m5_not_in_null": {"cols": ["nombre"], "filas": [], "error": null}, "t3m5_not_vendedor": {"cols": ["nombre", "puesto"], "filas": [["Juan García", "director"]], "error": null}, "t3m5_null_mas_1": {"cols": ["NULL + 1", "NULL = NULL", "NULL IS NULL", "5 > NULL"], "filas": [["NULL", "NULL", "1", "NULL"]], "error": null}, "t3m5_prec_con": {"cols": ["nombre", "puesto", "salario"], "filas": [["Carmen Ruiz", "director", "2975.0"], ["Juan García", "director", "2850.0"], ["Julio Sanz", "analista", "3000.0"], ["Elena Gil", "analista", "3000.0"]], "error": null}, "t3m5_prec_sin": {"cols": ["nombre", "puesto", "salario"], "filas": [["Carmen Ruiz", "director", "2975.0"], ["Juan García", "director", "2850.0"], ["Julio Sanz", "analista", "3000.0"], ["Elena Gil", "analista", "3000.0"], ["Lucía Romero", "analista", "2100.0"]], "error": null}, "t3m5_prec_solo_directores": {"cols": ["nombre", "puesto", "salario"], "filas": [["Carmen Ruiz", "director", "2975.0"], ["Juan García", "director", "2850.0"]], "error": null}, "t3m5_vend_y_1300": {"cols": ["nombre", "salario"], "filas": [["Andrés López", "1600.0"], ["Sara Torres", "1500.0"]], "error": null}, "t3m5_vendedores": {"cols": ["nombre", "salario"], "filas": [["Andrés López", "1600.0"], ["Pilar Moreno", "1250.0"], ["Luis Navarro", "1250.0"], ["Sara Torres", "1500.0"]], "error": null}};
+// Tema 3 · Misión 5 · WHERE: quédate solo con lo que buscas (diap. 58-64 del profesor). Base: empresa.
+// Filas de "ref:t3_base_empleados" (orden por id): 0 Antonio · 1 Carmen · 2 Juan · 3 Ana · 4 Julio · 5 Elena · 6 Andrés
+// 7 Pilar · 8 Luis · 9 Sara · 10 Diego · 11 Marta · 12 Pablo · 13 Rosa · 14 Lucía
+var MISION = {
+  tema: "3", num: 5, titulo: "WHERE: quédate solo con lo que buscas",
+  intro: "`WHERE` es el **filtro** del `SELECT`: mira las filas de una en una y deja pasar solo las que cumplen la condición. Aprenderás a comparar, a combinar condiciones con `AND`/`OR`, a domar el `NULL` y a usar `IN`, `BETWEEN` y `LIKE`. Todas las respuestas salen de ejecutar las consultas en SQLite de verdad.",
+  niveles: [
+    { id: "n1", titulo: "Comparar", icono: "⚖️", ejercicios: [
+      { t: "ficha", titulo: "WHERE = «dónde»", txt: "`SELECT columnas FROM tabla WHERE condición;` SQLite recorre la tabla fila a fila, evalúa la condición y **solo deja pasar las filas en las que es verdadera**.\n\nOperadores de comparación (diap. 60): `=` igual · `<>` distinto (SQLite también acepta `!=`) · `<` · `>` · `<=` · `>=`.\n\nLos **textos van entre comillas simples**: `puesto = 'vendedor'`. Sin comillas, SQLite cree que es el nombre de una columna.", tablas: ["ref:t3_base_empleados"], txt2: "Esta es la tabla `empleados` (5 de sus columnas) que usarás en toda la misión." },
+      { t: "filas", q: "¿Qué filas deja pasar?", code: "SELECT nombre FROM empleados\nWHERE salario > 2500;", tabla: "ref:t3_base_empleados", ok: [0, 1, 2, 4, 5], ref: "t3m5_mayor_2500", pista: "`>` es estricto: 2450 no es mayor que 2500.", exp: "Cinco filas: 5000, 2975, 2850, 3000 y 3000. Ana (2450) se queda fuera: **mayor que** no incluye a los que están por debajo, y `>` tampoco incluiría a alguien con 2500 exactos (para eso, `>=`)." },
+      { t: "filas", q: "Ahora con un texto:", code: "SELECT nombre, salario FROM empleados\nWHERE puesto = 'vendedor';", tabla: "ref:t3_base_empleados", ok: [6, 7, 8, 9], ref: "t3m5_vendedores", exp: "Cuatro vendedores. El texto va entre **comillas simples** y se compara letra a letra con el valor de la columna." },
+      { t: "quiz", q: "¿Cuántas filas devuelve esta consulta?", code: "SELECT nombre FROM empleados\nWHERE puesto = 'Vendedor';", ops: ["0", "4", "1", "Da error"], ok: 0, ref: "t3m5_Vendedor_mayus", nfilas: true, exp: "**Ninguna.** En la tabla pone `vendedor` en minúsculas y `=` distingue mayúsculas de minúsculas: `'Vendedor'` no es igual a `'vendedor'`. Recuérdalo: con `LIKE` (nivel 4) será distinto." },
+      { t: "caza", q: "Esta consulta **no funciona**. ¿En qué línea está el fallo?", code: "SELECT nombre\nFROM empleados\nWHERE puesto = vendedor;", malas: [2], pista: "¿Cómo distingue SQLite un texto del nombre de una columna?", exp: "Sin comillas, `vendedor` es el **nombre de una columna** y no existe: SQLite responde `no such column: vendedor`. Debe ser `'vendedor'`, con comillas simples." },
+      { t: "filas", q: "Las fechas se guardan como texto `AAAA-MM-DD` (diap. 24). ¿Quién entró **antes del 1 de junio de 1981**?", code: "SELECT nombre, fecha_contrato FROM empleados\nWHERE fecha_contrato < '1981-06-01';", tabla: "ref:t3_base_empleados_fechas", ok: [0, 1, 2, 6, 7, 12], ref: "t3m5_antes_jun81", pista: "Compara año, luego mes, luego día: como en un diccionario.", exp: "Seis personas. Con el formato **año-mes-día**, ordenar los textos alfabéticamente es lo mismo que ordenar las fechas: `'1980-12-17' < '1981-06-01'` porque `1980` < `1981`. Con `17/12/1980` no funcionaría." },
+      { t: "empareja", q: "Une cada condición con lo que significa.", pares: [["`salario >= 3000`", "3000 o más"], ["`salario <> 3000`", "Cualquier salario menos 3000"], ["`salario < 3000`", "Menos de 3000 (3000 no entra)"], ["`salario <= 3000`", "3000 o menos"]], exp: "El `=` pegado (`>=`, `<=`) **incluye** el valor frontera. `<>` se lee «distinto de» y en SQLite también se escribe `!=`." }
+    ]},
+    { id: "n2", titulo: "AND, OR, NOT", icono: "🔀", ejercicios: [
+      { t: "ficha", titulo: "Combinar condiciones", txt: "Predicados compuestos (diap. 62):\n- `A AND B` → las dos a la vez (filtra **más**)\n- `A OR B` → al menos una (deja pasar **más**)\n- `NOT A` → lo contrario\n\n**Precedencia**: primero la aritmética (`*`, `+`), luego las comparaciones (`=`, `>`), luego `NOT`, luego `AND` y por último `OR`. Igual que en matemáticas la multiplicación va antes que la suma, en SQL **`AND` va antes que `OR`**. Si dudas, pon paréntesis." },
+      { t: "filas", q: "¿Qué filas cumplen **las dos** condiciones?", code: "SELECT nombre, salario FROM empleados\nWHERE puesto = 'vendedor' AND salario > 1300;", tabla: "ref:t3_base_empleados", ok: [6, 9], ref: "t3m5_vend_y_1300", exp: "Solo Andrés (1600) y Sara (1500): son vendedores **y** ganan más de 1300. Pilar y Luis son vendedores pero cobran 1250." },
+      { t: "filas", q: "¿Y con `OR`?", code: "SELECT nombre, puesto FROM empleados\nWHERE puesto = 'dependiente' OR dep_id = 10;", tabla: "ref:t3_base_empleados", ok: [0, 3, 10, 11, 12, 13], ref: "t3m5_dep_o_10", exp: "Seis filas: los tres dependientes **más** todos los del departamento 10 (Antonio, Ana y Rosa). Con `OR` basta con cumplir una." },
+      { t: "resultado", q: "Sin paréntesis. ¿Qué devuelve?", code: "SELECT nombre, puesto, salario FROM empleados\nWHERE puesto = 'analista'\n   OR puesto = 'director' AND salario > 2800;", ops: ["ref:t3m5_prec_sin", "ref:t3m5_prec_con", "ref:t3m5_prec_solo_directores"], ok: 0, ref: "t3m5_prec_sin", pista: "`AND` se evalúa antes que `OR`: ¿a qué afecta el `salario > 2800`?", exp: "SQLite lo lee como `analista OR (director AND salario > 2800)`. Por eso entra **Lucía** (analista con 2100): a los analistas no se les exige el salario. Es el mismo caso que la diapositiva 59 del profesor." },
+      { t: "resultado", q: "Ahora **con** paréntesis. ¿Qué devuelve?", code: "SELECT nombre, puesto, salario FROM empleados\nWHERE (puesto = 'analista' OR puesto = 'director')\n  AND salario > 2800;", ops: ["ref:t3m5_prec_sin", "ref:t3m5_prec_con", "ref:t3m5_prec_solo_directores"], ok: 1, ref: "t3m5_prec_con", exp: "El paréntesis obliga a hacer primero el `OR`; luego el `AND salario > 2800` se aplica a todos. Lucía (2100) desaparece. Moraleja: **mezclas `AND` y `OR` → pon paréntesis**." },
+      { t: "filas", q: "Con `NOT`: ¿quién queda?", code: "SELECT nombre, puesto FROM empleados\nWHERE NOT (puesto = 'vendedor' OR puesto = 'dependiente')\n  AND dep_id = 30;", tabla: "ref:t3_base_empleados", ok: [2], ref: "t3m5_not_vendedor", exp: "Del departamento 30 son vendedores o dependientes todos menos **Juan García**, el director. `NOT (A OR B)` es lo mismo que `NOT A AND NOT B` (ley de De Morgan)." },
+      { t: "hueco", q: "Completa: empleados que **no** son del departamento 20 y ganan **al menos** 2000.", code: "SELECT nombre FROM empleados\nWHERE ___ dep_id = 20\n  ___ salario ___ 2000;", huecos: ["NOT", "AND", ">="], chips: ["OR", ">", "IS"], exp: "`NOT dep_id = 20 AND salario >= 2000`. «Al menos 2000» incluye el 2000: `>=`. (Cuidado: Lucía tiene `dep_id` NULL; en el nivel 3 verás por qué tampoco sale)." }
+    ]},
+    { id: "n3", titulo: "El NULL", icono: "🕳️", ejercicios: [
+      { t: "ficha", titulo: "NULL = «no lo sé»", txt: "`NULL` no es cero ni texto vacío: significa **valor desconocido o que falta**. Cualquier comparación con `NULL` da **desconocido** (`unknown`, diap. 60), ni verdadero ni falso. Y `WHERE` **solo deja pasar el verdadero**.\n\nPara preguntar por él hay un operador propio (diap. 63): `columna IS NULL` y `columna IS NOT NULL`.", tablas: ["ref:t3m5_null_mas_1"], txt2: "Resultado real en SQLite: `NULL + 1` es NULL, `NULL = NULL` es NULL (¡ni siquiera es igual a sí mismo!) y `NULL IS NULL` es 1 (verdadero)." },
+      { t: "quiz", q: "¿Cuántas filas devuelve?", code: "SELECT nombre FROM empleados\nWHERE bonus = NULL;", ops: ["0", "9", "6", "Da error"], ok: 0, ref: "t3m5_bonus_igual_null", nfilas: true, pista: "¿Cuánto vale `NULL = NULL`?", exp: "**Cero.** `bonus = NULL` es desconocido en todas las filas (incluso donde `bonus` es NULL), y desconocido no pasa el filtro. SQLite no da error: simplemente no devuelve nada. Se escribe `bonus IS NULL`." },
+      { t: "filas", q: "Ahora bien escrito:", code: "SELECT nombre, puesto FROM empleados\nWHERE bonus IS NULL AND dep_id = 30;", tabla: "ref:t3_base_empleados", ok: [11], ref: "t3m5_bonus_null", exp: "En el departamento 30 todos tienen bonus menos **Marta**. Ojo con **Sara**: su bonus es `0.0`, que **no** es NULL (es un cero que sí conocemos)." },
+      { t: "filas", q: "La trampa más famosa: ¿qué filas devuelve?", code: "SELECT nombre, dep_id FROM empleados\nWHERE dep_id <> 30;", tabla: "ref:t3_base_empleados", ok: [0, 1, 3, 4, 5, 10, 12, 13], ref: "t3m5_dep_distinto_30", pista: "Mira la última fila. ¿Es verdad que NULL es distinto de 30?", exp: "Ocho filas, y **Lucía no está**. Su `dep_id` es NULL, y `NULL <> 30` es desconocido, no verdadero. Si la quieres: `WHERE dep_id <> 30 OR dep_id IS NULL`." },
+      { t: "quiz", q: "Parece que deja pasar a todos (todo número es > 100 o ≤ 100). ¿Cuántas filas devuelve de las 15?", code: "SELECT nombre FROM empleados\nWHERE bonus > 100 OR bonus <= 100;", ops: ["6", "15", "0", "9"], ok: 0, ref: "t3m5_bonus_tautologia", nfilas: true, exp: "**Seis**: solo los que tienen bonus. Con bonus NULL las dos comparaciones son desconocidas y `desconocido OR desconocido` sigue siendo desconocido. NULL rompe hasta las «verdades de matemáticas»." },
+      { t: "clasifica", q: "¿Qué vale cada expresión en SQLite? (1 = verdadero, 0 = falso)", cajas: ["1", "0", "NULL"], items: [["`NULL IS NULL`", 0], ["`NULL = NULL`", 2, "Comparar con NULL da desconocido: NULL."], ["`5 > NULL`", 2, "Comparar con NULL da desconocido: NULL."], ["`NULL + 1`", 2, "La aritmética con NULL da NULL."], ["`0 IS NULL`", 1, "0 es un valor conocido: no es NULL."], ["`NULL IS NOT NULL`", 1], ["`3 > 2`", 0]], exp: "Regla de oro: **cualquier operación con NULL da NULL**, salvo `IS NULL` / `IS NOT NULL`, que existen justo para preguntar por él." }
+    ]},
+    { id: "n4", titulo: "IN, BETWEEN, LIKE", icono: "🔎", ejercicios: [
+      { t: "ficha", titulo: "Tres atajos (diap. 63-64)", txt: "- `x IN (a, b, c)` → igual a **alguno** de la lista. Es un `OR` abreviado: `x = a OR x = b OR x = c`.\n- `x BETWEEN a AND b` → entre a y b **ambos incluidos**: `x >= a AND x <= b`.\n- `x LIKE 'patrón'` → «se parece a». Comodines: `_` = **exactamente un** carácter cualquiera; `%` = **cualquier cadena** (también vacía).\n\nTodos admiten `NOT`: `NOT IN`, `NOT BETWEEN`, `NOT LIKE`. En SQLite, `LIKE` **no distingue mayúsculas** de las letras sin tilde (`'a%'` encuentra «Ana»)." },
+      { t: "filas", q: "¿Qué filas devuelve?", code: "SELECT nombre, dep_id FROM empleados\nWHERE dep_id IN (10, 40, 50);", tabla: "ref:t3_base_empleados", ok: [0, 3, 13], ref: "t3m5_in", exp: "Solo los del 10. Que el 40 y el 50 estén en la lista no hace aparecer a nadie: **no hay empleados** en esos departamentos. `IN` no inventa filas." },
+      { t: "filas", q: "BETWEEN incluye los extremos. ¿Qué filas?", code: "SELECT nombre, salario FROM empleados\nWHERE salario BETWEEN 1250 AND 2450;", tabla: "ref:t3_base_empleados", ok: [3, 6, 7, 8, 9, 13, 14], ref: "t3m5_between", pista: "¿Entra quien cobra exactamente 1250? ¿Y 2450?", exp: "Siete filas, **con** Pilar y Luis (1250) y Ana (2450): `BETWEEN` es `>= 1250 AND <= 2450`. Marta (950) y Diego (1100) se quedan fuera." },
+      { t: "filas", q: "Segunda letra «a»:", code: "SELECT nombre FROM empleados\nWHERE nombre LIKE '_a%';", tabla: "ref:t3_base_empleados", ok: [1, 9, 11, 12], ref: "t3m5_like_segunda_a", pista: "`_` ocupa exactamente la primera letra; luego viene la `a`; luego lo que sea.", exp: "Carmen, Sara, Marta y Pablo. El `_` se come **una** letra (C, S, M, P), la segunda tiene que ser `a` y el `%` acepta el resto. Es el ejemplo de la diapositiva 64 con otra letra." },
+      { t: "filas", q: "¿Y con `LIKE 'a%'` (a minúscula)?", code: "SELECT nombre FROM empleados\nWHERE nombre LIKE 'a%';", tabla: "ref:t3_base_empleados", ok: [0, 3, 6], ref: "t3m5_like_a_minus", exp: "Antonio, Ana y Andrés: en SQLite `LIKE` **no distingue mayúsculas** (para letras sin tilde). En cambio `nombre = 'ana martín'` devolvería 0 filas: `=` sí las distingue." },
+      { t: "empareja", q: "Une cada patrón con lo que encuentra.", pares: [["`'%ez'`", "Termina en «ez» (Pérez, López)"], ["`'A%'`", "Empieza por A"], ["`'_a%'`", "La segunda letra es una a"], ["`'%ar%'`", "Contiene «ar» en cualquier sitio"], ["`'____'`", "Exactamente 4 caracteres"]], exp: "`%` = cualquier cantidad de caracteres (incluso ninguno); `_` = exactamente uno. Cuatro `_` seguidos = textos de longitud 4." },
+      { t: "quiz", q: "¿Cuántas filas devuelve? (Lucía tiene `dep_id` NULL; no hay nadie en el 40 ni en el 50)", code: "SELECT nombre FROM empleados\nWHERE dep_id NOT IN (10, 20, 30);", ops: ["0", "1", "2", "15"], ok: 0, ref: "t3m5_not_in_null", nfilas: true, pista: "¿`NULL NOT IN (10, 20, 30)` es verdadero?", exp: "**Cero.** Los demás están en 10, 20 o 30, y para Lucía `NULL NOT IN (...)` es desconocido. El NULL vuelve a escaparse del filtro." },
+      { t: "ordena", q: "Ordena las líneas: vendedores con bonus entre 300 y 600, del que más gana al que menos. Sobra una.", lineas: ["SELECT nombre, bonus", "FROM empleados", "WHERE puesto = 'vendedor'", "  AND bonus BETWEEN 300 AND 600", "ORDER BY salario DESC;"], extra: ["HAVING bonus BETWEEN 300 AND 600"], exp: "Orden de escritura: `SELECT … FROM … WHERE … ORDER BY`. Las condiciones sobre filas van en `WHERE`; `HAVING` es para **grupos** (misión 6). Resultado real: Andrés (300) y Pilar (500)." }
+    ]}
+  ],
+  duelo: [
+    { q: "Textos en SQL van entre…", ops: ["Comillas simples 'así'", "Corchetes [así]", "Sin nada"], ok: 0 },
+    { q: "`puesto = 'Vendedor'` con datos en minúscula:", ops: ["0 filas", "4 filas", "Error"], ok: 0 },
+    { q: "`salario > 2500` ¿incluye 2500?", ops: ["No", "Sí"], ok: 0 },
+    { q: "Distinto de, en SQL:", ops: ["<>", "=/=", "≠"], ok: 0, mono: true },
+    { q: "Precedencia:", ops: ["AND antes que OR", "OR antes que AND", "Izquierda a derecha"], ok: 0 },
+    { q: "`bonus = NULL` devuelve…", ops: ["0 filas siempre", "Las filas con NULL", "Error"], ok: 0 },
+    { q: "Para buscar valores que faltan:", ops: ["IS NULL", "= NULL", "== NULL"], ok: 0, mono: true },
+    { q: "`NULL = NULL` vale…", ops: ["NULL (desconocido)", "1", "0"], ok: 0 },
+    { q: "`dep_id <> 30` con dep_id NULL:", ops: ["No sale la fila", "Sale la fila", "Error"], ok: 0 },
+    { q: "`BETWEEN 1250 AND 2450` ¿incluye 1250?", ops: ["Sí, ambos extremos", "No", "Solo el de arriba"], ok: 0 },
+    { q: "Comodín de UN carácter en LIKE:", ops: ["_", "%", "*"], ok: 0, mono: true },
+    { q: "Comodín de cualquier cadena:", ops: ["%", "_", "?"], ok: 0, mono: true },
+    { q: "`LIKE 'a%'` en SQLite encuentra «Ana»:", ops: ["Sí", "No"], ok: 0 },
+    { q: "`x IN (1, 2)` equivale a…", ops: ["x = 1 OR x = 2", "x = 1 AND x = 2", "x BETWEEN 1 AND 2"], ok: 0, mono: true },
+    { q: "Fechas comparables como texto:", ops: ["'1981-06-01'", "'01/06/1981'", "'1 jun 81'"], ok: 0, mono: true },
+    { q: "WHERE deja pasar las filas que dan…", ops: ["Verdadero", "Verdadero o desconocido", "Cualquier cosa no falsa"], ok: 0 }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="bbdd_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var SAL=(typeof SALIDAS!=="undefined")?SALIDAS:{};
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+// --- resaltado: SQL (por defecto), XML/DTD y JSON. LANG lo fija cada ejercicio (ej.lang).
+var LANG="sql";
+var SQLKW=/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|AS|ON|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|NATURAL|USING|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|DISTINCT|ALL|UNION|INTERSECT|EXCEPT|EXISTS|CASE|WHEN|THEN|ELSE|END|INSERT|INTO|VALUES|DEFAULT|UPDATE|SET|DELETE|CREATE|TABLE|VIEW|INDEX|UNIQUE|DROP|ALTER|RENAME|TO|ADD|COLUMN|IF|PRIMARY|FOREIGN|KEY|REFERENCES|CHECK|CONSTRAINT|AUTOINCREMENT|CASCADE|RESTRICT|ACTION|NO|TEMP|REPLACE|PRAGMA|BEGIN|COMMIT|ROLLBACK|TRANSACTION|GRANT|REVOKE|COLLATE|DEFERRABLE|INITIALLY|DEFERRED|INTEGER|INT|TEXT|REAL|BLOB|NUMERIC|VARCHAR|CHAR|DATE|TIME|TIMESTAMP|DECIMAL|BOOLEAN|SMALLINT|COUNT|SUM|AVG|MIN|MAX|GROUP_CONCAT|TRUE|FALSE)\b/gi;
+function hlSql(l){var e=esc(l),cmt="";var m=e.match(/^(.*?)(--.*)$/);if(m&&(m[1].split("'").length%2===1)){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ var ss=[];e=e.replace(/'[^']*'|"[^"]*"/g,function(s){ss.push(s);return "\u0001"+String.fromCharCode(0xE000+ss.length-1)+"\u0002"});
+ e=e.replace(SQLKW,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+ e=e.replace(/\u0001([\uE000-\uF8FF])\u0002/g,function(_,i){var s=ss[i.charCodeAt(0)-0xE000];return s.charAt(0)==='"'?'<span class="t">'+s+'</span>':'<span class="s">'+s+'</span>'});return e+cmt}
+function hlXml(l){var e=esc(l);if(/^\s*&lt;!--/.test(e))return '<span class="c">'+e+'</span>';
+ return e.replace(/(&lt;[!?\/]?)([\w:.\-#]+)/g,'$1<span class="k">$2</span>').replace(/([\w:\-]+)=("[^"]*"|'[^']*')/g,'<span class="t">$1</span>=<span class="s">$2</span>').replace(/(#PCDATA|#REQUIRED|#IMPLIED|CDATA)/g,'<span class="n">$1</span>')}
+function hlJson(l){var e=esc(l);return e.replace(/("[^"]*")(\s*:)?/g,function(_,s,c){return c?'<span class="t">'+s+'</span>'+c:'<span class="s">'+s+'</span>'}).replace(/\b(true|false|null)\b/g,'<span class="k">$1</span>').replace(/(:\s*)(-?\d+(?:\.\d+)?)/g,'$1<span class="n">$2</span>')}
+function hlTexto(l){return esc(l)}
+function hlJava(l){return LANG==="xml"?hlXml(l):(LANG==="json"?hlJson(l):(LANG==="texto"?hlTexto(l):hlSql(l)))}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+(hlJava(l)||' ')+'</span>'});return '<pre>'+out+'</pre>'}
+// --- tablas: {cols:[...], filas:[[...]], pk:[nombres], titulo:"empleados"} o "ref:clave" (resultado real de salidas.json)
+function tablaDe(t){if(typeof t==="string"){var k=t.replace(/^ref:/,""),r=SAL[k];if(!r)return {cols:["?"],filas:[["falta la referencia "+k]]};return {cols:r.cols||[],filas:r.filas||[],titulo:null}}return t}
+function fmtTabla(t,opts){opts=opts||{};t=tablaDe(t);var w=h("div",{class:"tw"});if(t.titulo||opts.titulo)w.appendChild(h("div",{class:"cap"},[opts.titulo||t.titulo]));
+ if(!t.filas.length&&opts.vacia!==false){var tb0=h("table",{class:"t"});var tr0=h("tr");t.cols.forEach(function(c){tr0.appendChild(h("th",{},[c]))});tb0.appendChild(tr0);w.appendChild(tb0);w.appendChild(h("div",{class:"vacio-t"},["(0 filas)"]));return w}
+ var tb=h("table",{class:"t"+(t.cols.length>=5?" ancha":"")}),tr=h("tr");if(opts.num)tr.appendChild(h("th",{},["#"]));t.cols.forEach(function(c){tr.appendChild(h("th",{},[c]))});tb.appendChild(tr);
+ var pk=t.pk||[];t.filas.forEach(function(f,i){var r=h("tr",{"data-i":i,class:opts.pick?"pick":""});if(opts.num)r.appendChild(h("td",{class:"null"},[String(i+1)]));f.forEach(function(v,j){r.appendChild(h("td",{class:(v==="NULL"?"null":"")+(pk.indexOf(t.cols[j])>=0?" pk":"")},[String(v)]))});tb.appendChild(r)});
+ w.appendChild(tb);return w}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tablas(card,ej){(ej.tablas||[]).forEach(function(t){card.appendChild(fmtTabla(t))})}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// ficha: explicación breve ANTES de los retos que la usan (no puntúa). {t:"ficha", titulo, txt, tablas?, code?}
+TIPOS.ficha=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"FICHA"]));
+ if(ej.titulo)card.appendChild(h("h2",{},[ej.titulo]));card.appendChild(h("p",{html:md(ej.txt)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));if(ej.txt2)card.appendChild(h("p",{html:md(ej.txt2)}));
+ card.appendChild(h("button",{class:"btn",on:{click:function(){onRes(true);onNext()}}},["Entendido"]))};
+
+// filas: toca las filas de la tabla que devuelve (o que cambia, o que borra) la consulta. ok = índices (0..n-1)
+TIPOS.filas=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"¿QUÉ FILAS?"]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));
+ if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));
+ card.appendChild(h("p",{class:"mut"},[ej.ayuda||"Toca las filas que cumplen la consulta (puede ser ninguna). Vuelve a tocar para quitar."]));
+ var sel={},intentos=0,fin=false,tw=fmtTabla(ej.tabla,{pick:true,titulo:ej.titulo});card.appendChild(tw);
+ var filasDom=tw.querySelectorAll("tr[data-i]");
+ filasDom.forEach(function(r){r.addEventListener("click",function(){if(fin)return;var i=+r.getAttribute("data-i");if(sel[i]){delete sel[i];r.classList.remove("sel")}else{sel[i]=1;r.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function marcar(final){filasDom.forEach(function(r){var i=+r.getAttribute("data-i"),esOk=ej.ok.indexOf(i)>=0;r.classList.remove("ok","bad","falta");if(sel[i])r.classList.add(esOk?"ok":"bad");else if(final&&esOk)r.classList.add("ok");else if(!final&&esOk&&intentos>=2)r.classList.add("falta")})}
+ function comprobar(){if(fin)return;intentos++;fb.innerHTML="";var mias=Object.keys(sel).map(Number);
+   var ok=mias.length===ej.ok.length&&mias.every(function(i){return ej.ok.indexOf(i)>=0});
+   if(ok){fin=true;btn.remove();marcar(true);var p=acierto(intentos);feedback(fb,true,ej.ok.length?ej.ok.length+" fila(s).":"Ninguna fila: resultado vacío.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();sel={};ej.ok.forEach(function(i){sel[i]=1});marcar(true);var f=feedback(fb,false,"Estas eran las filas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();marcar(false);var sobran=mias.filter(function(i){return ej.ok.indexOf(i)<0}).length,faltan=ej.ok.filter(function(i){return mias.indexOf(i)<0}).length;
+     feedback(fb,false,(sobran?sobran+" fila(s) sobran (en rojo). ":"")+(faltan?"Faltan "+faltan+" fila(s)"+(intentos>=2?" (recuadradas)":"")+".":"")+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// resultado: ¿qué tabla devuelve? Opciones = tablas ({cols,filas} o "ref:clave")
+TIPOS.resultado=function(ej,cont,onRes,onNext){var intentos=0,fin=false;var card=tarjeta(cont,ej.tag||"¿QUÉ DEVUELVE?",ej);
+ var orden=ej.fijo?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));var grid=h("div",{class:"ops"});card.appendChild(grid);
+ orden.forEach(function(i,pos){var b=h("button",{class:"op tabla"});b.appendChild(h("div",{class:"mut",style:"font-size:13px"},["Opción "+"ABCDEF".charAt(pos)]));b.appendChild(fmtTabla(ej.ops[i]));
+   b.addEventListener("click",function(){if(fin)return;intentos++;if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+     else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,(ej.pistas&&ej.pistas[i])||ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+(e||' ')+'</span>'});pre.innerHTML='<pre>'+html+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){LANG=ej.lang||"sql";var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";LANG=q.lang||"sql";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>

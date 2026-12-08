@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f766e">
+<title>Tema 3 · Misión 2 · Crear tablas: tipos y restricciones</title>
+<style>
+:root{--bg:#f3f8f7;--card:#fff;--tx:#10201e;--mut:#5f716e;--acc:#0f766e;--accp:#dcf3ef;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#dbe6e4;--code:#0f1d1b;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1312;--card:#14201e;--tx:#eef6f4;--mut:#93a8a4;--acc:#2dd4bf;--accp:#123b36;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#25332f;--code:#07100e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#134e48;border-left-color:#2dd4bf}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #2dd4bf;border-radius:6px;padding:0 6px;color:#2dd4bf;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#134e48}pre .slot.cur{background:#1d6b63}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.tw{overflow-x:auto;margin:10px -10px;-webkit-overflow-scrolling:touch}
+.tw .cap{font-family:var(--mono);font-size:12.5px;color:var(--mut);margin:0 10px 3px}
+table.t{border-collapse:collapse;font-family:var(--mono);font-size:12px;min-width:100%;background:var(--card)}
+table.t th{background:var(--acc);color:#fff;font-weight:600;text-align:left;padding:5px 5px;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--bor);padding:6px 5px;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{padding-left:10px}table.t th:last-child,table.t td:last-child{padding-right:10px}
+table.t.ancha{font-size:11px}table.t td.null{color:var(--mut);font-style:italic}
+table.t tr.pick{cursor:pointer}table.t tr.sel td{background:var(--accp)}
+table.t tr.ok td{background:var(--okp)}table.t tr.bad td{background:var(--badp)}table.t tr.falta td{box-shadow:inset 0 0 0 2px var(--amb)}
+table.t td.pk{text-decoration:underline;font-weight:700}
+.vacio-t{font-family:var(--mono);font-size:13px;color:var(--mut);padding:6px 0}
+.op.tabla{padding:8px}.op.tabla .tw{margin:2px 0}
+.op.tabla.ok,.op.tabla.bad{opacity:1}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>var SALIDAS = {"p3_23_typeof": {"cols": ["typeof(a)", "typeof(b)", "typeof(c)", "typeof(d)"], "filas": [["integer", "text", "real", "text"], ["text", "null", "real", "blob"]], "error": null}, "t3m2_acc_cascade": {"cols": ["id", "nombre", "dep_id"], "filas": [["3", "Eva", "20"]], "error": null}, "t3m2_acc_emp": {"cols": ["id", "nombre", "dep_id"], "filas": [["1", "Ana", "10"], ["2", "Luis", "10"], ["3", "Eva", "20"]], "error": null}, "t3m2_acc_noaction": {"cols": [], "filas": [], "error": "FOREIGN KEY constraint failed"}, "t3m2_acc_setdefault": {"cols": ["id", "nombre", "dep_id"], "filas": [["1", "Ana", "20"], ["2", "Luis", "20"], ["3", "Eva", "20"]], "error": null}, "t3m2_acc_setnull": {"cols": ["id", "nombre", "dep_id"], "filas": [["1", "Ana", "NULL"], ["2", "Luis", "NULL"], ["3", "Eva", "20"]], "error": null}, "t3m2_afinidad_valores": {"cols": ["a", "b", "c", "d", "e", "f"], "filas": [["7", "7", "7.0", "7.5", "1", "2024-03-01"]], "error": null}, "t3m2_alter": {"cols": ["id", "nombre", "localidad", "presupuesto"], "filas": [["10", "Contabilidad", "Madrid", "0.0"], ["20", "Investigación", "Salamanca", "0.0"], ["30", "Ventas", "Córdoba", "0.0"], ["40", "Operaciones", "Sevilla", "0.0"], ["50", "Marketing", "Toledo", "0.0"]], "error": null}, "t3m2_alter_notnull": {"cols": [], "filas": [], "error": "Cannot add a NOT NULL column with default value NULL"}, "t3m2_auto_ok": {"cols": ["id", "nombre", "cantidad"], "filas": [["1", "Teclado", "0"], ["2", "Ratón", "5"]], "error": null}, "t3m2_base_dep": {"cols": ["id", "nombre", "localidad"], "filas": [["10", "Contabilidad", "Madrid"], ["20", "Investigación", "Salamanca"], ["30", "Ventas", "Córdoba"], ["40", "Operaciones", "Sevilla"], ["50", "Marketing", "Toledo"]], "error": null}, "t3m2_booleanos": {"cols": ["TRUE", "FALSE", "3 > 2", "'a' = 'b'"], "filas": [["1", "0", "1", "0"]], "error": null}, "t3m2_clases": {"cols": ["typeof(42)", "typeof(3.5)", "typeof('hola')", "typeof(NULL)", "typeof(x'CAFE')"], "filas": [["integer", "real", "text", "null", "blob"]], "error": null}, "t3m2_default_mal": {"cols": [], "filas": [], "error": "NOT NULL constraint failed: productos.cantidad"}, "t3m2_drop_mal": {"cols": [], "filas": [], "error": "no such table: pedidos"}, "t3m2_fk_mal": {"cols": [], "filas": [], "error": "FOREIGN KEY constraint failed"}, "t3m2_fk_off": {"cols": ["id", "nombre", "dep_id"], "filas": [["140", "Iker Sanz", "99"]], "error": null}, "t3m2_pk_null": {"cols": ["codigo", "nombre"], "filas": [["NULL", "Bases de Datos I"], ["NULL", "Redes"]], "error": null}, "t3m2_pkc_mal": {"cols": [], "filas": [], "error": "UNIQUE constraint failed: aulas.numero, aulas.edificio"}, "t3m2_upd_cascade": {"cols": ["id", "nombre", "dep_id"], "filas": [["1", "Ana", "15"], ["2", "Luis", "15"], ["3", "Eva", "20"]], "error": null}, "t3m2_varchar_no_limita": {"cols": ["nombre", "length(nombre)"], "filas": [["Bartolomé", "9"]], "error": null}};
+// Tema 3 · Misión 2 · Crear tablas: tipos y restricciones (diap. 21-36 del profesor). Bases: empresa y vacía.
+// Filas de "ref:t3m2_acc_emp" (punto de partida de las acciones): 0 Ana (10) · 1 Luis (10) · 2 Eva (20)
+var MISION = {
+  tema: "3", num: 2, titulo: "Crear tablas: tipos y restricciones",
+  intro: "Con `CREATE TABLE` (DDL) defines columnas, **tipos** y **restricciones**: las reglas que SQLite hace cumplir. Verás la curiosa forma de tipar de SQLite (la **afinidad**), las ocho restricciones con un `INSERT` que cumple y otro que viola, las cinco **acciones** de una clave foránea y `ALTER`/`DROP TABLE`. Cada error que verás es el mensaje real de SQLite.",
+  niveles: [
+    { id: "n1", titulo: "Tipos y afinidad", icono: "🧬", ejercicios: [
+      { t: "ficha", titulo: "Tipos en SQL y en SQLite", txt: "Tipos SQL (diap. 22): `CHAR(n)` longitud fija · `VARCHAR(n)` (VARying CHARacter) hasta n · `TEXT` · `DATE` yyyy-mm-dd · `TIME` hh:mi:ss · `TIMESTAMP` fecha y hora · `DECIMAL(p,s)` exacto, p dígitos en total y s decimales · `INTEGER` · `REAL` · `BLOB` (Binary Large OBject).\n\nSQLite es de **tipado dinámico** (diap. 23): cada **valor** tiene una de cinco clases (`NULL`, `INTEGER`, `REAL`, `TEXT`, `BLOB`) y la columna solo tiene una **afinidad** (diap. 24), por reglas en orden:\n- contiene INT → INTEGER\n- contiene CHAR, CLOB o TEXT → TEXT\n- contiene BLOB o no hay tipo → BLOB\n- contiene REAL, FLOA o DOUB → REAL\n- cualquier otro → NUMERIC\n\nAl guardar, intenta **convertir** el valor a la afinidad; si no puede, lo guarda **tal cual**. `typeof(x)` dice la clase.", tablas: ["ref:t3m2_clases"] },
+      { t: "empareja", q: "Une cada tipo SQL con lo que guarda.", pares: [["`CHAR(2)`", "Texto de longitud fija 2"], ["`VARCHAR(50)`", "Texto variable, hasta 50"], ["`DECIMAL(5,2)`", "Número exacto hasta 999.99"], ["`TIMESTAMP`", "Fecha y hora"], ["`BLOB`", "Datos binarios (una foto)"]], exp: "`DECIMAL(p,s)`: p dígitos **en total**, s de ellos decimales. La diap. 22 dice «precisión: antes de la coma», pero en el estándar es el total." },
+      { t: "clasifica", q: "¿Qué afinidad le da SQLite a cada tipo declarado?", cajas: ["INTEGER", "TEXT", "REAL", "NUMERIC", "BLOB"], items: [["`BIGINT`", 0], ["`VARCHAR(255)`", 1], ["`NVARCHAR(100)`", 1], ["`DOUBLE`", 2], ["`DECIMAL(10,2)`", 3, "Ninguna regla anterior encaja (no contiene INT, CHAR, BLOB, REAL…): NUMERIC."], ["`BOOLEAN`", 3, "No hay tipo booleano: BOOLEAN cae en NUMERIC."], ["`DATE`", 3, "Tampoco hay tipo fecha: DATE cae en NUMERIC."], ["(sin tipo)", 4, "Una columna sin tipo tiene afinidad BLOB: guarda el valor tal cual."]], exp: "Las reglas de la diap. 24 van **en orden**: INT, luego CHAR/CLOB/TEXT, luego BLOB o nada, luego REAL/FLOA/DOUB y, si no, NUMERIC." },
+      { t: "quiz", q: "¿Qué devuelve `typeof(a)` en la **primera** fila? (`a` es `INTEGER`)", code: "CREATE TABLE t(a INTEGER, b TEXT, c REAL, d);\nINSERT INTO t VALUES ('42', 42, '3.5', '2024-01-01');\nINSERT INTO t VALUES ('hola', NULL, 7, x'CAFE');\nSELECT typeof(a), typeof(b), typeof(c), typeof(d) FROM t;", ops: ["integer", "text", "real", "blob"], ok: 0, ref: "p3_23_typeof", celda: [0, 0], exp: "El texto `'42'` **se puede** convertir a entero, y la afinidad INTEGER lo convierte: queda `integer`." },
+      { t: "quiz", q: "Misma consulta: ¿y `typeof(a)` en la **segunda** fila (`'hola'`)?", code: "INSERT INTO t VALUES ('hola', NULL, 7, x'CAFE');", ops: ["text", "integer", "null", "Da error"], ok: 0, ref: "p3_23_typeof", celda: [1, 0], pista: "¿Se puede convertir «hola» en un número?", exp: "`'hola'` no se puede convertir a entero, así que SQLite lo guarda **tal cual**, como `text`, sin dar error. En Oracle o PostgreSQL sería un error de tipo." },
+      { t: "quiz", q: "La columna `d` es `DECIMAL(10,2)`. ¿Qué se guarda al insertar `'7.50'`?", code: "CREATE TABLE prueba (a INT, b VARCHAR(10), c DOUBLE, d DECIMAL(10,2), e BOOLEAN, f DATE);\nINSERT INTO prueba VALUES ('7', 7, '7', '7.50', '1', '2024-03-01');\nSELECT * FROM prueba;", ops: ["7.5", "7.50", "7", "'7.50'"], ok: 0, ref: "t3m2_afinidad_valores", celda: [0, 3], exp: "**7.5**: DECIMAL tiene afinidad NUMERIC y `'7.50'` se convierte en el **real** 7.5 (se pierde el cero). SQLite no tiene decimales exactos." },
+      { t: "quiz", q: "¿Qué devuelve `length(nombre)`?", code: "CREATE TABLE socios (nombre VARCHAR(5));\nINSERT INTO socios VALUES ('Bartolomé');\nSELECT nombre, length(nombre) FROM socios;", ops: ["9", "5", "Da error", "0"], ok: 0, ref: "t3m2_varchar_no_limita", celda: [0, 1], exp: "**9**: en SQLite `VARCHAR(5)` **no limita** la longitud (la afinidad es TEXT y punto). Si quieres un límite: `CHECK (length(nombre) <= 5)`." },
+      { t: "quiz", q: "No hay tipo booleano (diap. 24). ¿Qué devuelve `3 > 2`?", code: "SELECT TRUE, FALSE, 3 > 2, 'a' = 'b';", ops: ["1", "TRUE", "true", "verdadero"], ok: 0, ref: "t3m2_booleanos", celda: [0, 2], exp: "Los booleanos son enteros: verdadero = **1** y falso = 0. `TRUE` y `FALSE` son solo otra forma de escribir 1 y 0." }
+    ]},
+    { id: "n2", titulo: "Restricciones", icono: "🛡️", ejercicios: [
+      { t: "ficha", titulo: "Las ocho restricciones (diap. 28)", txt: "- `PRIMARY KEY`: identifica la fila (UNIQUE + NOT NULL). Simple o **compuesta**: `PRIMARY KEY (numero, edificio)`.\n- `AUTOINCREMENT`: numera sola y no reutiliza números; solo en `INTEGER PRIMARY KEY`.\n- `NOT NULL`: obligatorio.\n- `UNIQUE`: sin repetidos (admite NULL).\n- `CHECK (condición)`: «comprobar», p. ej. `salario > 0`.\n- `DEFAULT valor`: si **omites** la columna.\n- `COLLATE NOCASE`: comparar textos sin distinguir mayúsculas («cotejar»).\n- `FOREIGN KEY` / `REFERENCES`: el valor existe en otra tabla (nivel 3).\n\nRestricción **de columna**: pegada a la columna. **De tabla**: al final, y puede abarcar varias columnas.", tablas: ["ref:t3m2_base_dep"], txt2: "La tabla `departamentos` de la base **empresa**: `id` es la clave primaria y `nombre` es `NOT NULL UNIQUE`." },
+      { t: "empareja", q: "Une cada mensaje real de SQLite con la restricción que ha saltado.", pares: [["`UNIQUE constraint failed: departamentos.id`", "Clave primaria repetida"], ["`UNIQUE constraint failed: departamentos.nombre`", "Nombre de departamento repetido"], ["`NOT NULL constraint failed: empleados.nombre`", "Falta un valor obligatorio"], ["`CHECK constraint failed: salario > 0`", "Salario negativo o cero"], ["`FOREIGN KEY constraint failed`", "Departamento que no existe"]], exp: "Fíjate: una PK repetida se queja como **UNIQUE** (la PK implica UNIQUE), pero nombra la columna `id`." },
+      { t: "quiz", q: "La clave es la pareja `(numero, edificio)` y ya están (101, 1), (101, 2) y (102, 1). ¿Qué pasa?", code: "INSERT INTO aulas VALUES (101, 1, 25);", ops: ["Falla: la pareja (101, 1) ya existe", "Entra: solo se repite el número", "Entra y sustituye a la anterior", "Falla porque 101 está dos veces"], ok: 0, ref: "t3m2_pkc_mal", error: true, exp: "SQLite: `UNIQUE constraint failed: aulas.numero, aulas.edificio`. En una clave **compuesta** lo que no se repite es la **combinación**: el 101 puede estar en dos edificios, pero no dos veces en el mismo." },
+      { t: "resultado", q: "`id` es `INTEGER PRIMARY KEY AUTOINCREMENT` y `cantidad` es `NOT NULL DEFAULT 0`. ¿Qué devuelve?", code: "INSERT INTO productos (nombre) VALUES ('Teclado');\nINSERT INTO productos (nombre, cantidad) VALUES ('Ratón', 5);\nSELECT * FROM productos;", ops: ["ref:t3m2_auto_ok", { cols: ["id", "nombre", "cantidad"], filas: [["1", "Teclado", "NULL"], ["2", "Ratón", "5"]] }, { cols: ["id", "nombre", "cantidad"], filas: [["0", "Teclado", "0"], ["1", "Ratón", "5"]] }], ok: 0, ref: "t3m2_auto_ok", exp: "AUTOINCREMENT empieza en **1** y `DEFAULT 0` rellena la cantidad que no diste. A Ratón sí le diste cantidad: 5." },
+      { t: "quiz", q: "Misma tabla. ¿Y esto?", code: "INSERT INTO productos (nombre, cantidad) VALUES ('Pantalla', NULL);", ops: ["Error: NOT NULL", "Entra con cantidad 0 (DEFAULT)", "Entra con cantidad NULL", "Error: AUTOINCREMENT"], ok: 0, ref: "t3m2_default_mal", error: true, pista: "¿Has omitido la columna o le has dado un valor?", exp: "`NOT NULL constraint failed: productos.cantidad`. `DEFAULT` solo actúa si **omites** la columna; un `NULL` explícito es un valor, y `NOT NULL` lo rechaza." },
+      { t: "caza", q: "Esta tabla **no se puede crear**. ¿Qué línea falla?", code: "CREATE TABLE tickets (\n  codigo TEXT PRIMARY KEY AUTOINCREMENT,\n  fecha  DATE DEFAULT '2024-01-01',\n  precio REAL CHECK (precio >= 0)\n);", malas: [1], exp: "SQLite: `AUTOINCREMENT is only allowed on an INTEGER PRIMARY KEY`. Solo se puede autoincrementar una clave **entera** (diap. 28)." },
+      { t: "clasifica", q: "Base empresa: ¿entra o falla?", cajas: ["Entra", "Falla"], items: [["`INSERT INTO departamentos (id, nombre) VALUES (70, 'Marketing');`", 1, "Marketing ya existe y nombre es UNIQUE."], ["`INSERT INTO departamentos VALUES (60, 'Logística', 'Córdoba');`", 0], ["`INSERT INTO empleados (id, nombre, puesto, salario) VALUES (141, 'Nora Gil', 'analista', 0);`", 1, "CHECK (salario > 0): 0 no es mayor que 0."], ["`INSERT INTO empleados (id, nombre, puesto, salario, dep_id) VALUES (141, 'Nora Gil', 'analista', 2000, NULL);`", 0], ["`INSERT INTO empleados (id, nombre, puesto) VALUES (140, NULL, 'vendedor');`", 1, "nombre es NOT NULL."], ["`INSERT INTO empleados (id, nombre, puesto) VALUES (140, 'Iker Sanz', 'vendedor');`", 0]], exp: "Todas son salidas reales. Ojo con la cuarta: una clave foránea **puede ser NULL** (Nora aún sin departamento)." },
+      { t: "quiz", q: "La diap. 28 dice PRIMARY KEY = UNIQUE + NOT NULL. ¿Cuántas filas devuelve en SQLite?", code: "CREATE TABLE asignaturas (codigo TEXT PRIMARY KEY, nombre TEXT);\nINSERT INTO asignaturas VALUES (NULL, 'Bases de Datos I'), (NULL, 'Redes');\nSELECT * FROM asignaturas;", ops: ["2", "0", "1", "Da error"], ok: 0, ref: "t3m2_pk_null", nfilas: true, exp: "**2**, las dos con código NULL. Por un fallo histórico que SQLite mantiene por compatibilidad, una PK que **no** es `INTEGER` admite NULL. Solución: `codigo TEXT NOT NULL PRIMARY KEY`." }
+    ]},
+    { id: "n3", titulo: "Claves foráneas", icono: "🔗", ejercicios: [
+      { t: "ficha", titulo: "FOREIGN KEY y sus acciones (diap. 30-31)", txt: "`dep_id INTEGER REFERENCES dep(id)`: el valor tiene que existir en el padre (o ser NULL). En SQLite hay que activarlas en cada conexión: `PRAGMA foreign_keys = ON;`.\n\nQué hacer con los hijos al **borrar** (`ON DELETE`) o **cambiar** (`ON UPDATE`) el padre:\n- `NO ACTION`: nada con los hijos… y la FK se comprueba: si quedarían huérfanos, error.\n- `RESTRICT`: lo impide, comprobando al instante.\n- `SET NULL`: la FK de los hijos pasa a NULL.\n- `SET DEFAULT`: pasa al `DEFAULT` de la columna.\n- `CASCADE`: borra los hijos / les copia el nuevo valor.\n\nPunto de partida de todas las pruebas: `dep` = Ventas (10) y Compras (20); `emp`:", tablas: ["ref:t3m2_acc_emp"] },
+      { t: "quiz", q: "Base empresa, con `PRAGMA foreign_keys = ON`. No hay departamento 99. ¿Qué pasa?", code: "INSERT INTO empleados (id, nombre, puesto, dep_id)\nVALUES (140, 'Iker Sanz', 'vendedor', 99);", ops: ["Error: FOREIGN KEY constraint failed", "Entra con dep_id 99", "Entra con dep_id NULL", "Se crea el departamento 99"], ok: 0, ref: "t3m2_fk_mal", error: true, exp: "La integridad referencial impide apuntar a un padre que no existe. SQLite nunca crea el padre por ti." },
+      { t: "quiz", q: "Ahora con las claves foráneas **apagadas**. ¿Qué `dep_id` tiene Iker?", code: "PRAGMA foreign_keys = OFF;\nINSERT INTO empleados (id, nombre, puesto, dep_id)\nVALUES (140, 'Iker Sanz', 'vendedor', 99);\nSELECT id, nombre, dep_id FROM empleados WHERE id = 140;", ops: ["99", "NULL", "Da error", "20"], ok: 0, ref: "t3m2_fk_off", celda: [0, 2], exp: "**99**: con las FK apagadas SQLite no comprueba nada y queda un **huérfano**. Por eso la diap. 31 insiste: `PRAGMA foreign_keys = ON`." },
+      { t: "quiz", q: "`ON DELETE NO ACTION`. ¿Qué pasa al borrar Ventas (10), que tiene a Ana y Luis?", code: "DELETE FROM dep WHERE id = 10;", ops: ["Error: FOREIGN KEY constraint failed", "Se borra y Ana y Luis quedan apuntando al 10", "Se borra y Ana y Luis pasan a NULL", "Se borran también Ana y Luis"], ok: 0, ref: "t3m2_acc_noaction", error: true, pista: "«No hacer nada» con los hijos… ¿y la restricción?", exp: "La diap. dice «NO ACTION: no hacer nada»: no se toca a los hijos, pero la FK sigue vigente y quedarían huérfanos, así que **falla**. La diferencia con `RESTRICT` es *cuándo* se comprueba (al final de la sentencia o de la transacción, si es diferida)." },
+      { t: "resultado", q: "`ON DELETE SET NULL`. Tras `DELETE FROM dep WHERE id = 10;`, ¿cómo queda `emp`?", ops: ["ref:t3m2_acc_setnull", "ref:t3m2_acc_setdefault", "ref:t3m2_acc_cascade", "ref:t3m2_acc_emp"], ok: 0, ref: "t3m2_acc_setnull", exp: "Ana y Luis se quedan **sin departamento** (NULL); Eva no cambia. Es la acción que tiene `dep_id` en la base empresa." },
+      { t: "resultado", q: "`dep_id INTEGER DEFAULT 20 … ON DELETE SET DEFAULT`. Tras borrar el 10:", ops: ["ref:t3m2_acc_setnull", "ref:t3m2_acc_setdefault", "ref:t3m2_acc_cascade", "ref:t3m2_acc_emp"], ok: 1, ref: "t3m2_acc_setdefault", exp: "Ana y Luis pasan al valor por **defecto** de la columna, 20 (Compras). Ese valor tiene que existir en el padre; si no, el borrado fallaría por la propia FK." },
+      { t: "filas", q: "`ON DELETE CASCADE`. Tras borrar el departamento 10, ¿qué filas de `emp` **quedan**?", code: "DELETE FROM dep WHERE id = 10;\nSELECT * FROM emp;", tabla: "ref:t3m2_acc_emp", ok: [2], ref: "t3m2_acc_cascade", exp: "Solo Eva. `CASCADE` = en cascada: los hijos del 10 (Ana y Luis) se borran **con** su padre." },
+      { t: "quiz", q: "`ON UPDATE CASCADE`. Cambias el id de Ventas de 10 a 15. ¿Qué `dep_id` tiene Ana?", code: "UPDATE dep SET id = 15 WHERE id = 10;\nSELECT * FROM emp;", ops: ["15", "10", "NULL", "Da error"], ok: 0, ref: "t3m2_upd_cascade", celda: [0, 2], exp: "**15**: en `ON UPDATE`, `CASCADE` copia el nuevo valor a los hijos. La base empresa tiene `ON DELETE SET NULL ON UPDATE CASCADE`, como la diap. 32." },
+    ]},
+    { id: "n4", titulo: "ALTER y DROP", icono: "🔧", ejercicios: [
+      { t: "ficha", titulo: "Cambiar y borrar tablas (diap. 35-36)", txt: "`ALTER TABLE t RENAME TO nuevo;` renombra (y SQLite actualiza las FK que la apuntan).\n`ALTER TABLE t ADD COLUMN col tipo [DEFAULT v];` añade una columna al final; las filas existentes toman el DEFAULT (o NULL).\n\nLa diap. 35 dice que SQLite solo admite esas dos. Hoy también: `RENAME COLUMN` (desde 3.25, 2018) y `DROP COLUMN` (desde 3.35, 2021). Lo que sigue sin poder hacerse es cambiar el **tipo** de una columna.\n\n`DROP TABLE t;` borra la tabla y sus datos; si no existe, error. `DROP TABLE IF EXISTS t;` no da error.", tablas: ["ref:t3m2_alter"], txt2: "Salida real tras `RENAME TO areas` y `ADD COLUMN presupuesto REAL DEFAULT 0`." },
+      { t: "quiz", q: "Tras `ADD COLUMN presupuesto REAL DEFAULT 0`, ¿qué presupuesto tienen las filas que ya existían?", code: "ALTER TABLE departamentos RENAME TO areas;\nALTER TABLE areas ADD COLUMN presupuesto REAL DEFAULT 0;\nSELECT * FROM areas;", ops: ["0.0", "NULL", "0", "Da error"], ok: 0, ref: "t3m2_alter", celda: [0, 3], exp: "**0.0**: las filas existentes toman el `DEFAULT`, y como la columna es REAL, se ve como `0.0`." },
+      { t: "quiz", q: "¿Qué pasa con esta sentencia (la tabla ya tiene 5 filas)?", code: "ALTER TABLE departamentos ADD COLUMN telefono TEXT NOT NULL;", ops: ["Error: no puede añadir NOT NULL sin DEFAULT", "Añade la columna vacía", "Añade la columna con 0", "Borra las filas existentes"], ok: 0, ref: "t3m2_alter_notnull", error: true, exp: "SQLite: `Cannot add a NOT NULL column with default value NULL`. ¿Qué teléfono pondría a las 5 filas que ya existen? Hay que darle un `DEFAULT`." },
+      { t: "ordena", q: "Ordena: renombra `departamentos` a `areas`, añade el presupuesto y míralo. Sobra una línea.", lineas: ["ALTER TABLE departamentos RENAME TO areas;", "ALTER TABLE areas ADD COLUMN presupuesto REAL DEFAULT 0;", "SELECT * FROM areas;"], extra: ["ALTER TABLE departamentos ADD COLUMN presupuesto REAL DEFAULT 0;"], exp: "Después del `RENAME TO`, la tabla **ya no se llama** departamentos: las siguientes sentencias usan `areas`." },
+      { t: "clasifica", q: "¿Lo puede hacer `ALTER TABLE` en el SQLite actual?", cajas: ["Sí", "No"], items: [["Renombrar la tabla (RENAME TO)", 0], ["Añadir una columna (ADD COLUMN)", 0], ["Renombrar una columna (RENAME COLUMN)", 0, "Sí desde la versión 3.25 (2018), aunque la diap. 35 no lo recoja."], ["Borrar una columna (DROP COLUMN)", 0, "Sí desde la versión 3.35 (2021)."], ["Añadir una columna NOT NULL sin DEFAULT", 1, "Las filas existentes no tendrían valor: error."], ["Cambiar el tipo de una columna", 1, "SQLite no tiene ALTER COLUMN: hay que crear otra tabla y copiar los datos."]], exp: "La diap. 35 recoge solo RENAME TO y ADD COLUMN; SQLite ha añadido RENAME COLUMN y DROP COLUMN después." },
+      { t: "quiz", q: "No existe ninguna tabla `pedidos`. ¿Qué responde SQLite?", code: "DROP TABLE pedidos;", ops: ["Error: no such table: pedidos", "Nada, no da error", "Crea la tabla vacía", "Borra la base entera"], ok: 0, ref: "t3m2_drop_mal", error: true, exp: "`no such table: pedidos`. Con `DROP TABLE IF EXISTS pedidos;` no habría error: «bórrala **si existe**» (diap. 36)." },
+      { t: "hueco", q: "Completa para que se pueda ejecutar varias veces sin error y con las claves foráneas activas.", code: "PRAGMA foreign_keys = ___;\nDROP TABLE ___ ___ emp;\nCREATE TABLE emp (id INTEGER PRIMARY KEY,\n  dep_id INTEGER REFERENCES dep(id) ON DELETE ___);", huecos: ["ON", "IF", "EXISTS", "CASCADE"], chips: ["OFF", "NOT", "DELETE"], exp: "`PRAGMA foreign_keys = ON` activa las FK; `DROP TABLE IF EXISTS` no falla si la tabla no está; y `ON DELETE CASCADE` borra los empleados con su departamento." }
+    ]}
+  ],
+  duelo: [
+    { q: "SQLite tiene tipado…", ops: ["Dinámico", "Estático y estricto"], ok: 0 },
+    { q: "`typeof('hola')`:", ops: ["text", "string", "varchar"], ok: 0, mono: true },
+    { q: "Afinidad de `VARCHAR(255)`:", ops: ["TEXT", "BLOB", "NUMERIC"], ok: 0 },
+    { q: "Afinidad de `DATE`:", ops: ["NUMERIC", "TEXT", "DATE"], ok: 0 },
+    { q: "`'hola'` en una columna INTEGER:", ops: ["Se guarda como text", "Da error", "Se guarda 0"], ok: 0 },
+    { q: "`VARCHAR(5)` con 'Bartolomé' en SQLite:", ops: ["Entra entero", "Se recorta a 5", "Error"], ok: 0 },
+    { q: "Booleanos en SQLite:", ops: ["1 y 0", "TRUE y FALSE como tipo", "'S' y 'N'"], ok: 0 },
+    { q: "`DECIMAL(5,2)` llega hasta:", ops: ["999.99", "99999.99", "5.2"], ok: 0 },
+    { q: "PRIMARY KEY repetida da:", ops: ["UNIQUE constraint failed", "PRIMARY constraint failed", "Nada"], ok: 0 },
+    { q: "DEFAULT actúa si…", ops: ["Omites la columna", "Escribes NULL", "Siempre"], ok: 0 },
+    { q: "AUTOINCREMENT solo en…", ops: ["INTEGER PRIMARY KEY", "Cualquier columna", "TEXT"], ok: 0 },
+    { q: "Activar las FK en SQLite:", ops: ["PRAGMA foreign_keys = ON", "SET FK ON", "ENABLE KEYS"], ok: 0, mono: true },
+    { q: "Borra los hijos con el padre:", ops: ["CASCADE", "SET NULL", "RESTRICT"], ok: 0 },
+    { q: "Deja la FK de los hijos a NULL:", ops: ["SET NULL", "NO ACTION", "CASCADE"], ok: 0 },
+    { q: "NO ACTION con hijos y FK activas:", ops: ["El borrado falla", "Se borra igual"], ok: 0 },
+    { q: "Añadir columna NOT NULL sin DEFAULT:", ops: ["Error", "Se rellena con 0"], ok: 0 },
+    { q: "Borrar sin error si no existe:", ops: ["DROP TABLE IF EXISTS", "DROP TABLE FORCE", "DELETE TABLE"], ok: 0, mono: true }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="bbdd_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var SAL=(typeof SALIDAS!=="undefined")?SALIDAS:{};
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+// --- resaltado: SQL (por defecto), XML/DTD y JSON. LANG lo fija cada ejercicio (ej.lang).
+var LANG="sql";
+var SQLKW=/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|AS|ON|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|NATURAL|USING|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|DISTINCT|ALL|UNION|INTERSECT|EXCEPT|EXISTS|CASE|WHEN|THEN|ELSE|END|INSERT|INTO|VALUES|DEFAULT|UPDATE|SET|DELETE|CREATE|TABLE|VIEW|INDEX|UNIQUE|DROP|ALTER|RENAME|TO|ADD|COLUMN|IF|PRIMARY|FOREIGN|KEY|REFERENCES|CHECK|CONSTRAINT|AUTOINCREMENT|CASCADE|RESTRICT|ACTION|NO|TEMP|REPLACE|PRAGMA|BEGIN|COMMIT|ROLLBACK|TRANSACTION|GRANT|REVOKE|COLLATE|DEFERRABLE|INITIALLY|DEFERRED|INTEGER|INT|TEXT|REAL|BLOB|NUMERIC|VARCHAR|CHAR|DATE|TIME|TIMESTAMP|DECIMAL|BOOLEAN|SMALLINT|COUNT|SUM|AVG|MIN|MAX|GROUP_CONCAT|TRUE|FALSE)\b/gi;
+function hlSql(l){var e=esc(l),cmt="";var m=e.match(/^(.*?)(--.*)$/);if(m&&(m[1].split("'").length%2===1)){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ var ss=[];e=e.replace(/'[^']*'|"[^"]*"/g,function(s){ss.push(s);return "\u0001"+String.fromCharCode(0xE000+ss.length-1)+"\u0002"});
+ e=e.replace(SQLKW,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+ e=e.replace(/\u0001([\uE000-\uF8FF])\u0002/g,function(_,i){var s=ss[i.charCodeAt(0)-0xE000];return s.charAt(0)==='"'?'<span class="t">'+s+'</span>':'<span class="s">'+s+'</span>'});return e+cmt}
+function hlXml(l){var e=esc(l);if(/^\s*&lt;!--/.test(e))return '<span class="c">'+e+'</span>';
+ return e.replace(/(&lt;[!?\/]?)([\w:.\-#]+)/g,'$1<span class="k">$2</span>').replace(/([\w:\-]+)=("[^"]*"|'[^']*')/g,'<span class="t">$1</span>=<span class="s">$2</span>').replace(/(#PCDATA|#REQUIRED|#IMPLIED|CDATA)/g,'<span class="n">$1</span>')}
+function hlJson(l){var e=esc(l);return e.replace(/("[^"]*")(\s*:)?/g,function(_,s,c){return c?'<span class="t">'+s+'</span>'+c:'<span class="s">'+s+'</span>'}).replace(/\b(true|false|null)\b/g,'<span class="k">$1</span>').replace(/(:\s*)(-?\d+(?:\.\d+)?)/g,'$1<span class="n">$2</span>')}
+function hlTexto(l){return esc(l)}
+function hlJava(l){return LANG==="xml"?hlXml(l):(LANG==="json"?hlJson(l):(LANG==="texto"?hlTexto(l):hlSql(l)))}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+(hlJava(l)||' ')+'</span>'});return '<pre>'+out+'</pre>'}
+// --- tablas: {cols:[...], filas:[[...]], pk:[nombres], titulo:"empleados"} o "ref:clave" (resultado real de salidas.json)
+function tablaDe(t){if(typeof t==="string"){var k=t.replace(/^ref:/,""),r=SAL[k];if(!r)return {cols:["?"],filas:[["falta la referencia "+k]]};return {cols:r.cols||[],filas:r.filas||[],titulo:null}}return t}
+function fmtTabla(t,opts){opts=opts||{};t=tablaDe(t);var w=h("div",{class:"tw"});if(t.titulo||opts.titulo)w.appendChild(h("div",{class:"cap"},[opts.titulo||t.titulo]));
+ if(!t.filas.length&&opts.vacia!==false){var tb0=h("table",{class:"t"});var tr0=h("tr");t.cols.forEach(function(c){tr0.appendChild(h("th",{},[c]))});tb0.appendChild(tr0);w.appendChild(tb0);w.appendChild(h("div",{class:"vacio-t"},["(0 filas)"]));return w}
+ var tb=h("table",{class:"t"+(t.cols.length>=5?" ancha":"")}),tr=h("tr");if(opts.num)tr.appendChild(h("th",{},["#"]));t.cols.forEach(function(c){tr.appendChild(h("th",{},[c]))});tb.appendChild(tr);
+ var pk=t.pk||[];t.filas.forEach(function(f,i){var r=h("tr",{"data-i":i,class:opts.pick?"pick":""});if(opts.num)r.appendChild(h("td",{class:"null"},[String(i+1)]));f.forEach(function(v,j){r.appendChild(h("td",{class:(v==="NULL"?"null":"")+(pk.indexOf(t.cols[j])>=0?" pk":"")},[String(v)]))});tb.appendChild(r)});
+ w.appendChild(tb);return w}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tablas(card,ej){(ej.tablas||[]).forEach(function(t){card.appendChild(fmtTabla(t))})}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// ficha: explicación breve ANTES de los retos que la usan (no puntúa). {t:"ficha", titulo, txt, tablas?, code?}
+TIPOS.ficha=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"FICHA"]));
+ if(ej.titulo)card.appendChild(h("h2",{},[ej.titulo]));card.appendChild(h("p",{html:md(ej.txt)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));if(ej.txt2)card.appendChild(h("p",{html:md(ej.txt2)}));
+ card.appendChild(h("button",{class:"btn",on:{click:function(){onRes(true);onNext()}}},["Entendido"]))};
+
+// filas: toca las filas de la tabla que devuelve (o que cambia, o que borra) la consulta. ok = índices (0..n-1)
+TIPOS.filas=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"¿QUÉ FILAS?"]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));
+ if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));
+ card.appendChild(h("p",{class:"mut"},[ej.ayuda||"Toca las filas que cumplen la consulta (puede ser ninguna). Vuelve a tocar para quitar."]));
+ var sel={},intentos=0,fin=false,tw=fmtTabla(ej.tabla,{pick:true,titulo:ej.titulo});card.appendChild(tw);
+ var filasDom=tw.querySelectorAll("tr[data-i]");
+ filasDom.forEach(function(r){r.addEventListener("click",function(){if(fin)return;var i=+r.getAttribute("data-i");if(sel[i]){delete sel[i];r.classList.remove("sel")}else{sel[i]=1;r.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function marcar(final){filasDom.forEach(function(r){var i=+r.getAttribute("data-i"),esOk=ej.ok.indexOf(i)>=0;r.classList.remove("ok","bad","falta");if(sel[i])r.classList.add(esOk?"ok":"bad");else if(final&&esOk)r.classList.add("ok");else if(!final&&esOk&&intentos>=2)r.classList.add("falta")})}
+ function comprobar(){if(fin)return;intentos++;fb.innerHTML="";var mias=Object.keys(sel).map(Number);
+   var ok=mias.length===ej.ok.length&&mias.every(function(i){return ej.ok.indexOf(i)>=0});
+   if(ok){fin=true;btn.remove();marcar(true);var p=acierto(intentos);feedback(fb,true,ej.ok.length?ej.ok.length+" fila(s).":"Ninguna fila: resultado vacío.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();sel={};ej.ok.forEach(function(i){sel[i]=1});marcar(true);var f=feedback(fb,false,"Estas eran las filas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();marcar(false);var sobran=mias.filter(function(i){return ej.ok.indexOf(i)<0}).length,faltan=ej.ok.filter(function(i){return mias.indexOf(i)<0}).length;
+     feedback(fb,false,(sobran?sobran+" fila(s) sobran (en rojo). ":"")+(faltan?"Faltan "+faltan+" fila(s)"+(intentos>=2?" (recuadradas)":"")+".":"")+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// resultado: ¿qué tabla devuelve? Opciones = tablas ({cols,filas} o "ref:clave")
+TIPOS.resultado=function(ej,cont,onRes,onNext){var intentos=0,fin=false;var card=tarjeta(cont,ej.tag||"¿QUÉ DEVUELVE?",ej);
+ var orden=ej.fijo?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));var grid=h("div",{class:"ops"});card.appendChild(grid);
+ orden.forEach(function(i,pos){var b=h("button",{class:"op tabla"});b.appendChild(h("div",{class:"mut",style:"font-size:13px"},["Opción "+"ABCDEF".charAt(pos)]));b.appendChild(fmtTabla(ej.ops[i]));
+   b.addEventListener("click",function(){if(fin)return;intentos++;if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+     else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,(ej.pistas&&ej.pistas[i])||ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+(e||' ')+'</span>'});pre.innerHTML='<pre>'+html+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){LANG=ej.lang||"sql";var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";LANG=q.lang||"sql";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>

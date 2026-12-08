@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f766e">
+<title>Tema 2 · Misión 4 · El modelo relacional y el álgebra</title>
+<style>
+:root{--bg:#f3f8f7;--card:#fff;--tx:#10201e;--mut:#5f716e;--acc:#0f766e;--accp:#dcf3ef;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#dbe6e4;--code:#0f1d1b;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1312;--card:#14201e;--tx:#eef6f4;--mut:#93a8a4;--acc:#2dd4bf;--accp:#123b36;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#25332f;--code:#07100e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#134e48;border-left-color:#2dd4bf}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #2dd4bf;border-radius:6px;padding:0 6px;color:#2dd4bf;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#134e48}pre .slot.cur{background:#1d6b63}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.tw{overflow-x:auto;margin:10px -10px;-webkit-overflow-scrolling:touch}
+.tw .cap{font-family:var(--mono);font-size:12.5px;color:var(--mut);margin:0 10px 3px}
+table.t{border-collapse:collapse;font-family:var(--mono);font-size:12px;min-width:100%;background:var(--card)}
+table.t th{background:var(--acc);color:#fff;font-weight:600;text-align:left;padding:5px 5px;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--bor);padding:6px 5px;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{padding-left:10px}table.t th:last-child,table.t td:last-child{padding-right:10px}
+table.t.ancha{font-size:11px}table.t td.null{color:var(--mut);font-style:italic}
+table.t tr.pick{cursor:pointer}table.t tr.sel td{background:var(--accp)}
+table.t tr.ok td{background:var(--okp)}table.t tr.bad td{background:var(--badp)}table.t tr.falta td{box-shadow:inset 0 0 0 2px var(--amb)}
+table.t td.pk{text-decoration:underline;font-weight:700}
+.vacio-t{font-family:var(--mono);font-size:13px;color:var(--mut);padding:6px 0}
+.op.tabla{padding:8px}.op.tabla .tw{margin:2px 0}
+.op.tabla.ok,.op.tabla.bad{opacity:1}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>var SALIDAS = {"t2m4_A": {"cols": ["alumno_dni"], "filas": [["11111111A"], ["22222222B"], ["33333333C"]], "error": null}, "t2m4_B": {"cols": ["alumno_dni"], "filas": [["11111111A"], ["55555555E"]], "error": null}, "t2m4_alumnos": {"cols": ["dni", "nombre"], "filas": [["11111111A", "Juan Fernández"], ["22222222B", "Laura Ortega"], ["33333333C", "Hugo Prieto"], ["44444444D", "Marta Llorente"], ["55555555E", "Iker Soto"], ["66666666F", "Nerea Campos"]], "error": null}, "t2m4_composicion": {"cols": ["nombre"], "filas": [["Guillermo Calle"], ["Lucía Benítez"]], "error": null}, "t2m4_diferencia": {"cols": ["alumno_dni"], "filas": [["22222222B"], ["33333333C"]], "error": null}, "t2m4_diferencia_inversa": {"cols": ["alumno_dni"], "filas": [["55555555E"]], "error": null}, "t2m4_division": {"cols": ["nrp", "nombre"], "filas": [["P002", "Lucía Benítez"]], "error": null}, "t2m4_division_alumnos": {"cols": ["dni", "nombre"], "filas": [], "error": null}, "t2m4_division_teoria2": {"cols": ["dni", "nombre"], "filas": [["11111111A", "Juan Fernández"]], "error": null}, "t2m4_grado": {"cols": ["grado", "cardinalidad"], "filas": [["5", "6"]], "error": null}, "t2m4_imparte": {"cols": ["profesor_nrp", "grupo_id"], "filas": [["P001", "BD1-T"], ["P001", "BD1-L1"], ["P002", "BD1-L1"], ["P002", "BD1-L2"], ["P006", "MTP-T"], ["P004", "ALG-T"], ["P005", "EST-T"]], "error": null}, "t2m4_interseccion": {"cols": ["alumno_dni"], "filas": [["11111111A"]], "error": null}, "t2m4_labs_bd1": {"cols": ["id"], "filas": [["BD1-L1"], ["BD1-L2"]], "error": null}, "t2m4_matricula_bd1": {"cols": ["alumno_dni", "grupo_id"], "filas": [["11111111A", "BD1-L1"], ["11111111A", "BD1-T"], ["22222222B", "BD1-L2"], ["22222222B", "BD1-T"], ["33333333C", "BD1-L1"], ["33333333C", "BD1-T"]], "error": null}, "t2m4_pi_sigma": {"cols": ["nombre"], "filas": [["Guillermo Calle"], ["Tomás Aguirre"], ["Nuria Fuentes"]], "error": null}, "t2m4_producto": {"cols": ["aula", "departamento"], "filas": [["A-101", "Ingeniería del Software"], ["A-101", "Matemática Aplicada"], ["A-101", "Tecnologías de la Información"], ["A-102", "Ingeniería del Software"], ["A-102", "Matemática Aplicada"], ["A-102", "Tecnologías de la Información"], ["LAB-3", "Ingeniería del Software"], ["LAB-3", "Matemática Aplicada"], ["LAB-3", "Tecnologías de la Información"]], "error": null}, "t2m4_profesores": {"cols": ["nrp", "nombre", "categoria", "area", "dep_id"], "filas": [["P001", "Guillermo Calle", "titular", "Bases de Datos", "1"], ["P002", "Lucía Benítez", "contratado", "Bases de Datos", "1"], ["P003", "Mario Quintana", "asociado", "Redes", "1"], ["P004", "Irene Salas", "catedrático", "Álgebra", "2"], ["P005", "Tomás Aguirre", "titular", "Estadística", "2"], ["P006", "Nuria Fuentes", "titular", "Programación", "3"]], "error": null}, "t2m4_proy_area": {"cols": ["area"], "filas": [["Bases de Datos"], ["Bases de Datos"], ["Redes"], ["Álgebra"], ["Estadística"], ["Programación"]], "error": null}, "t2m4_proy_area_distinct": {"cols": ["area"], "filas": [["Bases de Datos"], ["Redes"], ["Álgebra"], ["Estadística"], ["Programación"]], "error": null}, "t2m4_reunion_sigma": {"cols": ["nombre", "departamento"], "filas": [["Guillermo Calle", "Tecnologías de la Información"], ["Lucía Benítez", "Tecnologías de la Información"], ["Mario Quintana", "Tecnologías de la Información"], ["Irene Salas", "Matemática Aplicada"], ["Tomás Aguirre", "Matemática Aplicada"], ["Nuria Fuentes", "Ingeniería del Software"]], "error": null}, "t2m4_seleccion": {"cols": ["nrp", "nombre", "categoria", "area", "dep_id"], "filas": [["P001", "Guillermo Calle", "titular", "Bases de Datos", "1"], ["P002", "Lucía Benítez", "contratado", "Bases de Datos", "1"], ["P003", "Mario Quintana", "asociado", "Redes", "1"]], "error": null}, "t2m4_tabla47": {"cols": ["dni", "nombre", "apellido", "edad", "poblacion", "sueldo"], "filas": [["11223344", "Luis", "López", "35", "Madrid", "1250"], ["55667788", "Ángela", "Pérez", "56", "Madrid", "3500"], ["99001122", "Antonio", "Camino", "45", "Sevilla", "2150"], ["33445566", "Susana", "Sánchez", "24", "Toledo", "930"], ["77889900", "Alberto", "Jiménez", "62", "Madrid", "1560"]], "error": null}, "t2m4_union": {"cols": ["alumno_dni"], "filas": [["11111111A"], ["22222222B"], ["33333333C"], ["55555555E"]], "error": null}, "t2m4_union_mal": {"cols": [], "filas": [], "error": "SELECTs to the left and right of UNION do not have the same number of result columns"}};
+// Tema 2 · Misión 4 · El modelo relacional y el álgebra (diap. 45-50 del profesor). Base: universidad.
+// Filas de "ref:t2m4_profesores": 0 P001 Guillermo · 1 P002 Lucía · 2 P003 Mario · 3 P004 Irene · 4 P005 Tomás · 5 P006 Nuria
+var MISION = {
+  tema: "2", num: 4, titulo: "El modelo relacional y el álgebra",
+  intro: "En el modelo relacional de **Codd (1970)** todo es una **tabla**. Y debajo de cada `SELECT` hay **álgebra relacional**: unión, diferencia, intersección, producto, proyección, selección, reunión y división. Aquí las ejecutas todas en SQLite sobre la base universidad.",
+  niveles: [
+    { id: "n1", titulo: "Tablas y esquemas", icono: "📋", ejercicios: [
+      { t: "ficha", titulo: "El modelo relacional (diap. 45-48)", txt: "Propuesto por **Edgar F. Codd en 1970**, con base matemática (lógica de predicados y teoría de conjuntos).\n**Relación** = tabla · **tupla** = fila (registro) · **atributo** = columna (campo) · **dominio** = valores posibles.\n**Grado** = número de columnas · **cardinalidad** = número de filas.\nUna relación es un **conjunto**: sin filas repetidas y sin orden.\n**Esquema**: nombre único + atributos, con la PK subrayada: `EMPLEADO (DNI, NSS, nombre, apellidos, sueldo)`.", tablas: ["ref:t2m4_tabla47"], txt2: "La tabla de la diapositiva 47, creada en SQLite." },
+      { t: "empareja", q: "Une cada término teórico con el práctico.", pares: [["Relación", "Tabla"], ["Tupla", "Fila o registro"], ["Atributo", "Columna o campo"], ["Dominio", "Valores permitidos"]], exp: "Codd usa el vocabulario de las matemáticas; los SGBD, el de las tablas. Significan lo mismo." },
+      { t: "quiz", q: "¿Cuál es el **grado** de la tabla `profesor`?", code: "SELECT (SELECT COUNT(*) FROM pragma_table_info('profesor')) AS grado,\n       (SELECT COUNT(*) FROM profesor) AS cardinalidad;", ops: ["5", "6", "11", "1"], ok: 0, ref: "t2m4_grado", celda: [0, 0], exp: "Grado = número de **columnas**: nrp, nombre, categoria, area y dep_id. La cardinalidad (filas) es 6." },
+      { t: "quiz", q: "Si insertas un profesor nuevo, ¿qué cambia?", ops: ["La cardinalidad", "El grado", "Los dos", "Ninguno"], ok: 0, exp: "Un `INSERT` añade una **fila**: sube la cardinalidad. El grado solo cambia si cambias el esquema (`ALTER TABLE ... ADD COLUMN`)." },
+      { t: "quiz", q: "`CUENTA (banco, sucursal, dc, número, tipo, saldo)`: ¿cuál es su clave?", ops: ["{banco, sucursal, dc, número}", "{número}", "{tipo, saldo}", "{banco}"], ok: 0, exp: "Diapositiva 48: el código de la cuenta es banco + sucursal + dígito de control + número. El número solo se repite entre bancos. (Estrictamente el dc se calcula con los demás.)" },
+      { t: "clasifica", q: "¿Ventaja del modelo relacional (diap. 46) o no?", cajas: ["Ventaja (diap. 46)", "No lo dice"], items: [["Minimiza la redundancia", 0], ["Integridad referencial", 0], ["Favorece la normalización", 0], ["No necesita claves", 1, "Al contrario: las claves son su mecanismo central."], ["Guarda documentos JSON sin esquema", 1, "Eso es típico de bases NoSQL."]], exp: "Las tres ventajas del profesor: redundancia mínima, integridad referencial y normalización." }
+    ]},
+    { id: "n2", titulo: "Operaciones de conjuntos", icono: "⭕", ejercicios: [
+      { t: "ficha", titulo: "∪, −, ∩ y × (diap. 49)", txt: "Con R = alumnos de teoría de BD1 y S = alumnos de teoría de MTP (una columna, `alumno_dni`):\n**Unión** R ∪ S → `UNION`: los de R o de S (sin repetir).\n**Diferencia** R − S → `EXCEPT`: los de R que no están en S. No es conmutativa.\n**Intersección** R ∩ S → `INTERSECT`: los de los dos.\nLas tres exigen el **mismo esquema**.\n**Producto cartesiano** R × S → `CROSS JOIN`: cada fila de R con cada fila de S (vale con cualquier tabla).", tablas: ["ref:t2m4_A", "ref:t2m4_B", "ref:t2m4_alumnos"] },
+      { t: "resultado", q: "¿Qué devuelve R ∪ S?", code: "SELECT alumno_dni FROM matricula WHERE grupo_id = 'BD1-T'\nUNION\nSELECT alumno_dni FROM matricula WHERE grupo_id = 'MTP-T';", ops: ["ref:t2m4_union", "ref:t2m4_interseccion", "ref:t2m4_diferencia"], ok: 0, ref: "t2m4_union", exp: "Cuatro alumnos: Juan, Laura, Hugo e Iker. Juan está en los dos, pero sale **una** vez: el resultado es un conjunto." },
+      { t: "resultado", q: "¿Y R − S (EXCEPT)?", code: "SELECT alumno_dni FROM matricula WHERE grupo_id = 'BD1-T'\nEXCEPT\nSELECT alumno_dni FROM matricula WHERE grupo_id = 'MTP-T';", ops: ["ref:t2m4_diferencia", "ref:t2m4_diferencia_inversa", "ref:t2m4_interseccion"], ok: 0, ref: "t2m4_diferencia", exp: "Laura y Hugo: están en teoría de BD1 y no en la de MTP. Juan se resta porque está en S." },
+      { t: "resultado", q: "Ahora al revés: S − R.", code: "SELECT alumno_dni FROM matricula WHERE grupo_id = 'MTP-T'\nEXCEPT\nSELECT alumno_dni FROM matricula WHERE grupo_id = 'BD1-T';", ops: ["ref:t2m4_diferencia", "ref:t2m4_diferencia_inversa", "ref:t2m4_union"], ok: 1, ref: "t2m4_diferencia_inversa", exp: "Solo Iker. La diferencia **no es conmutativa**: R − S ≠ S − R." },
+      { t: "quiz", q: "¿Cuántas filas devuelve R ∩ S (INTERSECT)?", code: "SELECT alumno_dni FROM matricula WHERE grupo_id = 'BD1-T'\nINTERSECT\nSELECT alumno_dni FROM matricula WHERE grupo_id = 'MTP-T';", ops: ["1", "0", "2", "5"], ok: 0, ref: "t2m4_interseccion", nfilas: true, exp: "Solo Juan (11111111A) está en los dos grupos." },
+      { t: "quiz", q: "¿Qué pasa con esta unión?", code: "SELECT dni, nombre FROM alumno\nUNION\nSELECT nrp FROM profesor;", ops: ["Error: las dos partes no tienen el mismo número de columnas", "Devuelve alumnos y profesores", "Devuelve solo los alumnos"], ok: 0, ref: "t2m4_union_mal", error: true, exp: "Unión, diferencia e intersección exigen **esquemas compatibles**. SQLite: «SELECTs to the left and right of UNION do not have the same number of result columns»." },
+      { t: "quiz", q: "¿Cuántas filas tiene aula × departamento (3 aulas y 3 departamentos)?", code: "SELECT aula.id AS aula, departamento.nombre AS departamento\nFROM aula CROSS JOIN departamento;", ops: ["9", "6", "3", "1"], ok: 0, ref: "t2m4_producto", nfilas: true, exp: "Producto cartesiano: cada aula con cada departamento, 3 × 3 = **9**. La cardinalidad se multiplica y el grado se suma." }
+    ]},
+    { id: "n3", titulo: "π, σ y ⋈", icono: "🔧", ejercicios: [
+      { t: "ficha", titulo: "Proyección, selección y reunión", txt: "**Proyección** π columnas (R) → `SELECT col1, col2`: se queda con columnas. En el álgebra quita repetidos; en SQL hay que pedir `DISTINCT`.\n**Selección** σ condición (R) → `WHERE`: se queda con filas.\n**Reunión** R ⋈ S → `JOIN ... ON`: combina filas relacionadas. Es un producto cartesiano seguido de una selección: R ⋈ S = σ fk = pk (R × S).\n¡Ojo! El `SELECT` de SQL es la **proyección**; la **selección** es el `WHERE`.", tablas: ["ref:t2m4_profesores"] },
+      { t: "filas", q: "σ dep_id = 1 (profesor). Toca las tuplas que pasan.", code: "SELECT * FROM profesor WHERE dep_id = 1;", tabla: "ref:t2m4_profesores", ok: [0, 1, 2], ref: "t2m4_seleccion", exp: "Guillermo, Lucía y Mario son del departamento 1. La selección elige **filas**; conserva todas las columnas." },
+      { t: "filas", q: "π nombre (σ categoria = 'titular' (profesor)). ¿Qué tuplas quedan?", code: "SELECT nombre FROM profesor WHERE categoria = 'titular';", tabla: "ref:t2m4_profesores", ok: [0, 4, 5], ref: "t2m4_pi_sigma", exp: "Primero σ (los titulares: Guillermo, Tomás y Nuria) y luego π (solo la columna nombre)." },
+      { t: "quiz", q: "¿Cuántas filas devuelve `SELECT area FROM profesor`?", ops: ["6", "5", "1", "4"], ok: 0, ref: "t2m4_proy_area", nfilas: true, exp: "Seis: «Bases de Datos» sale **dos** veces. SQL trabaja con multiconjuntos; la π del álgebra daría 5. Con `SELECT DISTINCT area` salen 5." },
+      { t: "quiz", q: "¿Y `SELECT DISTINCT area FROM profesor`?", ops: ["5", "6", "2", "3"], ok: 0, ref: "t2m4_proy_area_distinct", nfilas: true, exp: "`DISTINCT` quita el «Bases de Datos» repetido: ahora sí es la proyección del álgebra." },
+      { t: "resultado", q: "profesor ⋈ departamento escrito como σ(×). ¿Qué devuelve?", code: "SELECT profesor.nombre, departamento.nombre AS departamento\nFROM profesor CROSS JOIN departamento\nWHERE profesor.dep_id = departamento.id;", ops: ["ref:t2m4_reunion_sigma", "ref:t2m4_producto"], ok: 0, ref: "t2m4_reunion_sigma", exp: "Cada profesor con **su** departamento: 6 filas, idénticas a las del `JOIN ... ON`. Reunión = producto + selección por FK = PK." },
+      { t: "empareja", q: "Une cada operación con su SQL.", pares: [["π (proyección)", "`SELECT col1, col2`"], ["σ (selección)", "`WHERE`"], ["⋈ (reunión)", "`JOIN … ON`"], ["× (producto)", "`CROSS JOIN`"], ["− (diferencia)", "`EXCEPT`"]], exp: "La trampa clásica: el SELECT de SQL es la proyección, no la selección." },
+      { t: "ordena", q: "Ordena la expresión de dentro afuera: nombres de los titulares.", texto: true, lineas: ["profesor", "σ categoria = 'titular'", "π nombre"], extra: ["⋈ departamento"], exp: "π nombre ( σ categoria = 'titular' (profesor) ): primero la tabla, luego la selección y al final la proyección. Igual que SQL se evalúa FROM → WHERE → SELECT." }
+    ]},
+    { id: "n4", titulo: "División y composición", icono: "➗", ejercicios: [
+      { t: "ficha", titulo: "División: «para todo»", txt: "R ÷ S devuelve los valores de R que están relacionados con **todas** las filas de S.\nEjemplo: imparte ÷ (laboratorios de BD1) = profesores que imparten **todos** los laboratorios de BD1.\nSQL no tiene operador de división: se escribe con **doble `NOT EXISTS`**: «profesores para los que **no existe** un laboratorio de BD1 que **no** impartan».\n\nY toda operación devuelve otra relación (diap. 50): por eso se pueden **encadenar**.", tablas: ["ref:t2m4_imparte", "ref:t2m4_labs_bd1"], code: "SELECT p.nrp, p.nombre FROM profesor p\nWHERE NOT EXISTS (\n  SELECT * FROM grupo g\n  WHERE g.asignatura_id = 'BD1' AND g.tipo = 'laboratorio'\n    AND NOT EXISTS (\n      SELECT * FROM imparte i\n      WHERE i.profesor_nrp = p.nrp AND i.grupo_id = g.id));" },
+      { t: "resultado", q: "¿Qué devuelve imparte ÷ laboratorios de BD1?", ops: ["ref:t2m4_division", { cols: ["nrp", "nombre"], filas: [["P001", "Guillermo Calle"], ["P002", "Lucía Benítez"]] }, { cols: ["nrp", "nombre"], filas: [["P001", "Guillermo Calle"]] }], ok: 0, ref: "t2m4_division", exp: "Solo **Lucía**: imparte BD1-L1 **y** BD1-L2. Guillermo imparte L1 pero no L2, así que no está con **todos**." },
+      { t: "quiz", q: "¿Cuántos alumnos están matriculados en **todos** los grupos de BD1 (T, L1 y L2)?", tablas: ["ref:t2m4_matricula_bd1"], ops: ["0", "1", "3", "6"], ok: 0, ref: "t2m4_division_alumnos", nfilas: true, exp: "**Ninguno**: cada alumno va a teoría y a **un** laboratorio. Un resultado vacío también es una relación válida." },
+      { t: "quiz", q: "¿Y en todos los grupos de **teoría** de asignaturas de 2.º (BD1-T y MTP-T)?", ops: ["1", "0", "2", "3"], ok: 0, exp: "**Una** fila: solo Juan está en BD1-T y en MTP-T. (Resultado real de la consulta `t2m4_division_teoria2`.)", ref: "t2m4_division_teoria2", nfilas: true },
+      { t: "hueco", q: "Completa la división (profesores que imparten todos los labs de BD1):", code: "SELECT p.nombre FROM profesor p\nWHERE ___ EXISTS (\n  SELECT * FROM grupo g\n  WHERE g.asignatura_id = 'BD1' AND g.tipo = 'laboratorio'\n    AND ___ EXISTS (\n      SELECT * FROM imparte i\n      WHERE i.profesor_nrp = p.nrp AND i.grupo_id = g.id));", huecos: ["NOT", "NOT"], chips: ["ALL", "ANY", "IN"], exp: "Doble negación: no existe ningún laboratorio que no imparta = los imparte todos." },
+      { t: "resultado", q: "El resultado de una consulta es una relación, así que puede ir en el FROM de otra. ¿Qué devuelve?", code: "SELECT nombre FROM (\n  SELECT nombre, categoria FROM profesor WHERE dep_id = 1\n) WHERE categoria <> 'asociado';", ops: ["ref:t2m4_composicion", "ref:t2m4_pi_sigma"], ok: 0, ref: "t2m4_composicion", exp: "La consulta de dentro da los 3 del departamento 1; la de fuera quita al asociado (Mario). El álgebra es **cerrada**: relación entra, relación sale (diap. 50)." }
+    ]}
+  ],
+  duelo: [
+    { q: "Modelo relacional, propuesto por…", ops: ["Codd (1970)", "Chen (1976)", "Oracle (1979)"], ok: 0 },
+    { q: "Tupla =", ops: ["Fila", "Columna", "Tabla"], ok: 0 },
+    { q: "Grado de una relación =", ops: ["Nº de columnas", "Nº de filas", "Nº de claves"], ok: 0 },
+    { q: "Cardinalidad de una relación =", ops: ["Nº de filas", "Nº de columnas", "1:N"], ok: 0 },
+    { q: "R ∪ S en SQL:", ops: ["UNION", "JOIN", "INTERSECT"], ok: 0, mono: true },
+    { q: "R − S en SQL:", ops: ["EXCEPT", "MINUS JOIN", "NOT IN JOIN"], ok: 0, mono: true },
+    { q: "R ∩ S en SQL:", ops: ["INTERSECT", "UNION ALL", "CROSS JOIN"], ok: 0, mono: true },
+    { q: "¿R − S = S − R?", ops: ["No, en general", "Sí, siempre"], ok: 0 },
+    { q: "3 filas × 4 filas (producto) =", ops: ["12 filas", "7 filas", "4 filas"], ok: 0 },
+    { q: "σ (selección) en SQL:", ops: ["WHERE", "SELECT", "FROM"], ok: 0, mono: true },
+    { q: "π (proyección) en SQL:", ops: ["SELECT columnas", "WHERE", "ORDER BY"], ok: 0 },
+    { q: "Reunión ⋈ =", ops: ["σ(R × S)", "R ∪ S", "π(R) − S"], ok: 0 },
+    { q: "Consultas «para todo»:", ops: ["División", "Unión", "Proyección"], ok: 0 },
+    { q: "División en SQL:", ops: ["Doble NOT EXISTS", "DIVIDE BY", "UNION"], ok: 0 },
+    { q: "Quitar repetidos en una proyección SQL:", ops: ["DISTINCT", "UNIQUE", "GROUP"], ok: 0, mono: true },
+    { q: "El resultado de una consulta es…", ops: ["Otra relación", "Un número", "Un esquema ER"], ok: 0 }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="bbdd_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var SAL=(typeof SALIDAS!=="undefined")?SALIDAS:{};
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+// --- resaltado: SQL (por defecto), XML/DTD y JSON. LANG lo fija cada ejercicio (ej.lang).
+var LANG="sql";
+var SQLKW=/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|AS|ON|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|NATURAL|USING|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|DISTINCT|ALL|UNION|INTERSECT|EXCEPT|EXISTS|CASE|WHEN|THEN|ELSE|END|INSERT|INTO|VALUES|DEFAULT|UPDATE|SET|DELETE|CREATE|TABLE|VIEW|INDEX|UNIQUE|DROP|ALTER|RENAME|TO|ADD|COLUMN|IF|PRIMARY|FOREIGN|KEY|REFERENCES|CHECK|CONSTRAINT|AUTOINCREMENT|CASCADE|RESTRICT|ACTION|NO|TEMP|REPLACE|PRAGMA|BEGIN|COMMIT|ROLLBACK|TRANSACTION|GRANT|REVOKE|COLLATE|DEFERRABLE|INITIALLY|DEFERRED|INTEGER|INT|TEXT|REAL|BLOB|NUMERIC|VARCHAR|CHAR|DATE|TIME|TIMESTAMP|DECIMAL|BOOLEAN|SMALLINT|COUNT|SUM|AVG|MIN|MAX|GROUP_CONCAT|TRUE|FALSE)\b/gi;
+function hlSql(l){var e=esc(l),cmt="";var m=e.match(/^(.*?)(--.*)$/);if(m&&(m[1].split("'").length%2===1)){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ var ss=[];e=e.replace(/'[^']*'|"[^"]*"/g,function(s){ss.push(s);return "\u0001"+String.fromCharCode(0xE000+ss.length-1)+"\u0002"});
+ e=e.replace(SQLKW,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+ e=e.replace(/\u0001([\uE000-\uF8FF])\u0002/g,function(_,i){var s=ss[i.charCodeAt(0)-0xE000];return s.charAt(0)==='"'?'<span class="t">'+s+'</span>':'<span class="s">'+s+'</span>'});return e+cmt}
+function hlXml(l){var e=esc(l);if(/^\s*&lt;!--/.test(e))return '<span class="c">'+e+'</span>';
+ return e.replace(/(&lt;[!?\/]?)([\w:.\-#]+)/g,'$1<span class="k">$2</span>').replace(/([\w:\-]+)=("[^"]*"|'[^']*')/g,'<span class="t">$1</span>=<span class="s">$2</span>').replace(/(#PCDATA|#REQUIRED|#IMPLIED|CDATA)/g,'<span class="n">$1</span>')}
+function hlJson(l){var e=esc(l);return e.replace(/("[^"]*")(\s*:)?/g,function(_,s,c){return c?'<span class="t">'+s+'</span>'+c:'<span class="s">'+s+'</span>'}).replace(/\b(true|false|null)\b/g,'<span class="k">$1</span>').replace(/(:\s*)(-?\d+(?:\.\d+)?)/g,'$1<span class="n">$2</span>')}
+function hlTexto(l){return esc(l)}
+function hlJava(l){return LANG==="xml"?hlXml(l):(LANG==="json"?hlJson(l):(LANG==="texto"?hlTexto(l):hlSql(l)))}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+(hlJava(l)||' ')+'</span>'});return '<pre>'+out+'</pre>'}
+// --- tablas: {cols:[...], filas:[[...]], pk:[nombres], titulo:"empleados"} o "ref:clave" (resultado real de salidas.json)
+function tablaDe(t){if(typeof t==="string"){var k=t.replace(/^ref:/,""),r=SAL[k];if(!r)return {cols:["?"],filas:[["falta la referencia "+k]]};return {cols:r.cols||[],filas:r.filas||[],titulo:null}}return t}
+function fmtTabla(t,opts){opts=opts||{};t=tablaDe(t);var w=h("div",{class:"tw"});if(t.titulo||opts.titulo)w.appendChild(h("div",{class:"cap"},[opts.titulo||t.titulo]));
+ if(!t.filas.length&&opts.vacia!==false){var tb0=h("table",{class:"t"});var tr0=h("tr");t.cols.forEach(function(c){tr0.appendChild(h("th",{},[c]))});tb0.appendChild(tr0);w.appendChild(tb0);w.appendChild(h("div",{class:"vacio-t"},["(0 filas)"]));return w}
+ var tb=h("table",{class:"t"+(t.cols.length>=5?" ancha":"")}),tr=h("tr");if(opts.num)tr.appendChild(h("th",{},["#"]));t.cols.forEach(function(c){tr.appendChild(h("th",{},[c]))});tb.appendChild(tr);
+ var pk=t.pk||[];t.filas.forEach(function(f,i){var r=h("tr",{"data-i":i,class:opts.pick?"pick":""});if(opts.num)r.appendChild(h("td",{class:"null"},[String(i+1)]));f.forEach(function(v,j){r.appendChild(h("td",{class:(v==="NULL"?"null":"")+(pk.indexOf(t.cols[j])>=0?" pk":"")},[String(v)]))});tb.appendChild(r)});
+ w.appendChild(tb);return w}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tablas(card,ej){(ej.tablas||[]).forEach(function(t){card.appendChild(fmtTabla(t))})}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// ficha: explicación breve ANTES de los retos que la usan (no puntúa). {t:"ficha", titulo, txt, tablas?, code?}
+TIPOS.ficha=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"FICHA"]));
+ if(ej.titulo)card.appendChild(h("h2",{},[ej.titulo]));card.appendChild(h("p",{html:md(ej.txt)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));if(ej.txt2)card.appendChild(h("p",{html:md(ej.txt2)}));
+ card.appendChild(h("button",{class:"btn",on:{click:function(){onRes(true);onNext()}}},["Entendido"]))};
+
+// filas: toca las filas de la tabla que devuelve (o que cambia, o que borra) la consulta. ok = índices (0..n-1)
+TIPOS.filas=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"¿QUÉ FILAS?"]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));
+ if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));
+ card.appendChild(h("p",{class:"mut"},[ej.ayuda||"Toca las filas que cumplen la consulta (puede ser ninguna). Vuelve a tocar para quitar."]));
+ var sel={},intentos=0,fin=false,tw=fmtTabla(ej.tabla,{pick:true,titulo:ej.titulo});card.appendChild(tw);
+ var filasDom=tw.querySelectorAll("tr[data-i]");
+ filasDom.forEach(function(r){r.addEventListener("click",function(){if(fin)return;var i=+r.getAttribute("data-i");if(sel[i]){delete sel[i];r.classList.remove("sel")}else{sel[i]=1;r.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function marcar(final){filasDom.forEach(function(r){var i=+r.getAttribute("data-i"),esOk=ej.ok.indexOf(i)>=0;r.classList.remove("ok","bad","falta");if(sel[i])r.classList.add(esOk?"ok":"bad");else if(final&&esOk)r.classList.add("ok");else if(!final&&esOk&&intentos>=2)r.classList.add("falta")})}
+ function comprobar(){if(fin)return;intentos++;fb.innerHTML="";var mias=Object.keys(sel).map(Number);
+   var ok=mias.length===ej.ok.length&&mias.every(function(i){return ej.ok.indexOf(i)>=0});
+   if(ok){fin=true;btn.remove();marcar(true);var p=acierto(intentos);feedback(fb,true,ej.ok.length?ej.ok.length+" fila(s).":"Ninguna fila: resultado vacío.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();sel={};ej.ok.forEach(function(i){sel[i]=1});marcar(true);var f=feedback(fb,false,"Estas eran las filas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();marcar(false);var sobran=mias.filter(function(i){return ej.ok.indexOf(i)<0}).length,faltan=ej.ok.filter(function(i){return mias.indexOf(i)<0}).length;
+     feedback(fb,false,(sobran?sobran+" fila(s) sobran (en rojo). ":"")+(faltan?"Faltan "+faltan+" fila(s)"+(intentos>=2?" (recuadradas)":"")+".":"")+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// resultado: ¿qué tabla devuelve? Opciones = tablas ({cols,filas} o "ref:clave")
+TIPOS.resultado=function(ej,cont,onRes,onNext){var intentos=0,fin=false;var card=tarjeta(cont,ej.tag||"¿QUÉ DEVUELVE?",ej);
+ var orden=ej.fijo?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));var grid=h("div",{class:"ops"});card.appendChild(grid);
+ orden.forEach(function(i,pos){var b=h("button",{class:"op tabla"});b.appendChild(h("div",{class:"mut",style:"font-size:13px"},["Opción "+"ABCDEF".charAt(pos)]));b.appendChild(fmtTabla(ej.ops[i]));
+   b.addEventListener("click",function(){if(fin)return;intentos++;if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+     else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,(ej.pistas&&ej.pistas[i])||ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+(e||' ')+'</span>'});pre.innerHTML='<pre>'+html+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){LANG=ej.lang||"sql";var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";LANG=q.lang||"sql";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>

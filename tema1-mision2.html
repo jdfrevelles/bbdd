@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f766e">
+<title>Tema 1 · Misión 2 · Modelos, lenguajes, roles y tipos de BBDD</title>
+<style>
+:root{--bg:#f3f8f7;--card:#fff;--tx:#10201e;--mut:#5f716e;--acc:#0f766e;--accp:#dcf3ef;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#dbe6e4;--code:#0f1d1b;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1312;--card:#14201e;--tx:#eef6f4;--mut:#93a8a4;--acc:#2dd4bf;--accp:#123b36;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#25332f;--code:#07100e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#134e48;border-left-color:#2dd4bf}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #2dd4bf;border-radius:6px;padding:0 6px;color:#2dd4bf;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#134e48}pre .slot.cur{background:#1d6b63}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.tw{overflow-x:auto;margin:10px -10px;-webkit-overflow-scrolling:touch}
+.tw .cap{font-family:var(--mono);font-size:12.5px;color:var(--mut);margin:0 10px 3px}
+table.t{border-collapse:collapse;font-family:var(--mono);font-size:12px;min-width:100%;background:var(--card)}
+table.t th{background:var(--acc);color:#fff;font-weight:600;text-align:left;padding:5px 5px;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--bor);padding:6px 5px;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{padding-left:10px}table.t th:last-child,table.t td:last-child{padding-right:10px}
+table.t.ancha{font-size:11px}table.t td.null{color:var(--mut);font-style:italic}
+table.t tr.pick{cursor:pointer}table.t tr.sel td{background:var(--accp)}
+table.t tr.ok td{background:var(--okp)}table.t tr.bad td{background:var(--badp)}table.t tr.falta td{box-shadow:inset 0 0 0 2px var(--amb)}
+table.t td.pk{text-decoration:underline;font-weight:700}
+.vacio-t{font-family:var(--mono);font-size:13px;color:var(--mut);padding:6px 0}
+.op.tabla{padding:8px}.op.tabla .tw{margin:2px 0}
+.op.tabla.ok,.op.tabla.bad{opacity:1}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>var SALIDAS = {"t1m2_base_empleados": {"cols": ["nombre", "puesto", "dep_id"], "filas": [["Antonio Pérez", "presidente", "10"], ["Carmen Ruiz", "director", "20"], ["Juan García", "director", "30"], ["Ana Martín", "director", "10"], ["Julio Sanz", "analista", "20"], ["Elena Gil", "analista", "20"], ["Andrés López", "vendedor", "30"], ["Pilar Moreno", "vendedor", "30"], ["Luis Navarro", "vendedor", "30"], ["Sara Torres", "vendedor", "30"], ["Diego Ramos", "dependiente", "20"], ["Marta Díaz", "dependiente", "30"], ["Pablo Vega", "dependiente", "20"], ["Rosa Castro", "administrativo", "10"], ["Lucía Romero", "analista", "NULL"]], "error": null}, "t1m2_clave_valor": {"cols": ["clave", "valor"], "filas": [["empleado:102:nombre", "Juan García"], ["empleado:102:puesto", "director"], ["empleado:102:dep_id", "30"]], "error": null}, "t1m2_ddl": {"cols": ["tabla"], "filas": [["departamentos"], ["empleados"], ["empleados_historico"], ["proyectos"]], "error": null}, "t1m2_dml_select": {"cols": ["nombre", "puesto"], "filas": [["Antonio Pérez", "presidente"], ["Ana Martín", "director"], ["Rosa Castro", "administrativo"]], "error": null}, "t1m2_dml_update": {"cols": ["nombre", "salario"], "filas": [["Rosa Castro", "1400.0"]], "error": null}, "t1m2_grant": {"cols": [], "filas": [], "error": "near \"GRANT\": syntax error"}, "t1m2_json": {"cols": ["documento"], "filas": [["{\"id\":102,\"nombre\":\"Juan García\",\"puesto\":\"director\",\"departamento\":{\"id\":30,\"nombre\":\"Ventas\",\"localidad\":\"Córdoba\"}}"]], "error": null}, "t1m2_juan": {"cols": ["id", "nombre", "puesto", "dep_id"], "filas": [["102", "Juan García", "director", "30"]], "error": null}, "t1m2_ventas": {"cols": ["id", "nombre", "localidad"], "filas": [["30", "Ventas", "Córdoba"]], "error": null}};
+// Tema 1 · Misión 2 · Modelos, lenguajes, roles y tipos de BBDD (diap. 11-19 del profesor). Base: empresa.
+// Filas de "ref:t1m2_base_empleados" (orden por id): 0 Antonio · 1 Carmen · 2 Juan · 3 Ana · 4 Julio · 5 Elena · 6 Andrés
+// 7 Pilar · 8 Luis · 9 Sara · 10 Diego · 11 Marta · 12 Pablo · 13 Rosa · 14 Lucía
+var MISION = {
+  tema: "1", num: 2, titulo: "Modelos, lenguajes, roles y tipos de BBDD",
+  intro: "Cómo se **dibuja** la información antes de guardarla (ER, jerárquico, red, UML), con qué **lenguajes** se habla con un SGBD (DDL, DML, DCL), **quién** hace qué (roles) y qué **tipos** de bases de datos existen, con el mismo dato guardado de cinco formas. Al final, te toca **elegir** base de datos para seis casos.",
+  niveles: [
+    { id: "n1", titulo: "Modelos de datos", icono: "✏️", ejercicios: [
+      { t: "ficha", titulo: "Modelar = abstraer", txt: "Un **modelo de información** representa los conceptos de un dominio, sus relaciones, restricciones, reglas y operaciones (diap. 11). Un **modelo de datos** es la abstracción con la que se organizan: tablas, árboles, redes...\n\nCuatro formas de dibujarlo (diap. 12-14):\n- **Entidad-Relación (ER)**: rectángulo = entidad, rombo = relación, elipse = atributo (subrayado = clave).\n- **Jerárquico**: un árbol; cada hijo tiene **un solo padre**.\n- **En red**: un grafo; un registro puede tener **varios padres**.\n- **UML** = **U**nified **M**odeling **L**anguage: diagrama de clases con nombre, atributos y operaciones." },
+      { t: "empareja", q: "Une cada modelo con su rasgo.", pares: [["Entidad-Relación", "Rectángulos, rombos y elipses"], ["Jerárquico", "Árbol: cada hijo, un solo padre"], ["En red", "Un registro puede tener varios padres"], ["UML", "Clases con atributos y operaciones"]], exp: "ER y UML son formas de **dibujar** el diseño; jerárquico y en red son también **estructuras** con las que se guardaban los datos en las primeras bases de datos (años 60-70)." },
+      { t: "quiz", q: "¿Qué significa UML?", ops: ["Unified Modeling Language", "Universal Markup Language", "Unique Model Logic", "User Management Layer"], ok: 0, exp: "**U**nified **M**odeling **L**anguage, Lenguaje Unificado de Modelado (diap. 14). Se usa en todo el diseño de software, no solo en bases de datos." },
+      { t: "quiz", q: "En un diagrama ER (notación de Chen), ¿qué figura representa una **relación** como «trabaja en»?", ops: ["Un rombo", "Un rectángulo", "Una elipse", "Una flecha"], ok: 0, exp: "Rombo = **relación**; rectángulo = **entidad** (EMPLEADO, DEPARTAMENTO); elipse = **atributo** (nombre, salario). Lo trabajarás a fondo en el tema 2." },
+      { t: "clasifica", q: "¿Qué estructura lo guarda **sin repetir** datos?", cajas: ["Jerárquica (árbol)", "En red (grafo)"], items: [["Carpetas y subcarpetas de tu ordenador", 0], ["Alumnos y asignaturas (cada alumno en muchas, cada asignatura con muchos)", 1, "Una asignatura tiene muchos alumnos: necesita varios padres, así que es una red."], ["Empresa → departamentos → empleados, cada empleado en un departamento", 0], ["Empleados y proyectos (un proyecto con varios empleados, un empleado en varios proyectos)", 1], ["País → provincias → municipios", 0], ["Actores y películas", 1, "Un actor sale en muchas películas y una película tiene muchos actores: red."]], exp: "Si cada elemento cuelga de **uno solo**, basta un árbol. Si puede tener **varios padres** (muchos a muchos), en un árbol habría que copiarlo: mejor una red." },
+      { t: "quiz", q: "En un árbol con alumnos arriba y sus asignaturas debajo, ¿qué pasa con «Bases de Datos I», que tiene 60 alumnos?", ops: ["Se copia 60 veces, una bajo cada alumno", "Se guarda una vez con 60 padres", "No se puede guardar"], ok: 0, exp: "En el modelo jerárquico cada hijo tiene **un solo padre**, así que la asignatura se repite bajo cada alumno: **redundancia** (misión 1). En red se guarda una vez." }
+    ]},
+    { id: "n2", titulo: "DDL, DML, DCL", icono: "🗣️", ejercicios: [
+      { t: "ficha", titulo: "Tres lenguajes (diap. 15)", txt: "- **DDL** = **D**ata **D**efinition **L**anguage: define el **esquema** → `CREATE`, `ALTER`, `DROP`.\n- **DML** = **D**ata **M**anipulation **L**anguage: consulta y actualiza los **datos** → `SELECT`, `INSERT`, `UPDATE`, `DELETE`.\n- **DCL** = **D**ata **C**ontrol **L**anguage: controla el **acceso** con privilegios → `GRANT` (conceder), `REVOKE` (retirar).\n\nAtención: `COMMIT` y `ROLLBACK` son control de transacciones (**TCL**), y **SQLite no tiene** `GRANT` ni `REVOKE` (no tiene usuarios).", tablas: ["ref:t1m2_base_empleados"], txt2: "Arriba, la tabla `empleados` de la base **empresa** (3 de sus columnas)." },
+      { t: "clasifica", q: "¿A qué lenguaje pertenece cada sentencia?", cajas: ["DDL", "DML", "DCL"], items: [["`CREATE TABLE proyectos (...)`", 0], ["`INSERT INTO proyectos VALUES (...)`", 1], ["`GRANT SELECT ON empleados TO becario`", 2], ["`SELECT nombre FROM empleados`", 1, "Consultar también es manipular datos: DML."], ["`DROP TABLE empleados_historico`", 0, "DROP elimina la tabla entera (estructura): DDL."], ["`DELETE FROM empleados WHERE id = 134`", 1, "DELETE borra filas (datos), no la tabla: DML."], ["`REVOKE SELECT ON empleados FROM becario`", 2], ["`ALTER TABLE empleados ADD email TEXT`", 0]], exp: "Pregúntate qué toca: la **estructura** (DDL), los **datos** (DML) o los **permisos** (DCL)." },
+      { t: "quiz", q: "La base empresa tiene 3 tablas. Ejecutamos este DDL. ¿Cuántas filas devuelve la consulta final?", code: "CREATE TABLE proyectos (\n  id     INTEGER PRIMARY KEY,\n  nombre TEXT NOT NULL,\n  dep_id INTEGER REFERENCES departamentos(id)\n);\nSELECT name AS tabla FROM sqlite_master\nWHERE type = 'table' ORDER BY name;", ops: ["4", "3", "1", "0"], ok: 0, ref: "t1m2_ddl", nfilas: true, exp: "**Cuatro**: departamentos, empleados, empleados_historico y la nueva `proyectos`. (`sqlite_master` es el catálogo de SQLite: la lista de lo que define el esquema)." },
+      { t: "filas", q: "DML: ¿qué filas devuelve?", code: "SELECT nombre, puesto FROM empleados\nWHERE dep_id = 10;", tabla: "ref:t1m2_base_empleados", ok: [0, 3, 13], ref: "t1m2_dml_select", exp: "Antonio, Ana y Rosa, los tres del departamento 10. `SELECT` es DML: trabaja con los **datos**, no con la estructura." },
+      { t: "resultado", q: "Rosa Castro cobra 1300. ¿Qué devuelve?", code: "UPDATE empleados SET salario = salario + 100\nWHERE id = 133;\nSELECT nombre, salario FROM empleados\nWHERE id = 133;", ops: ["ref:t1m2_dml_update", { cols: ["nombre", "salario"], filas: [["Rosa Castro", "1300.0"]] }, { cols: ["nombre", "salario"], filas: [["Rosa Castro", "100.0"]] }], ok: 0, ref: "t1m2_dml_update", exp: "`salario = salario + 100` calcula con el valor viejo: 1300 + 100 = **1400.0** (SQLite muestra los REAL con `.0`). `UPDATE` es DML." },
+      { t: "quiz", q: "¿Qué responde **SQLite** a esta sentencia?", code: "GRANT SELECT ON empleados TO becario;", ops: ["Un error de sintaxis", "Concede el permiso", "Crea el usuario becario"], ok: 0, ref: "t1m2_grant", error: true, exp: "SQLite responde `near \"GRANT\": syntax error`: **no tiene usuarios ni DCL**. En PostgreSQL, Oracle o MySQL sí funciona. En SQLite, el permiso es el del fichero en el sistema operativo." },
+      { t: "hueco", q: "Completa con el lenguaje (DDL, DML o DCL) de cada sentencia.", lang: "texto", code: "CREATE TABLE ...   → ___\nUPDATE empleados   → ___\nREVOKE SELECT ...  → ___\nDROP TABLE ...     → ___", huecos: ["DDL", "DML", "DCL", "DDL"], chips: ["TCL", "DQL"], exp: "CREATE y DROP: estructura (DDL). UPDATE: datos (DML). REVOKE: permisos (DCL). TCL es transacciones (COMMIT, ROLLBACK)." }
+    ]},
+    { id: "n3", titulo: "Roles", icono: "👥", ejercicios: [
+      { t: "ficha", titulo: "Cuatro roles (diap. 16)", txt: "- **Diseñador**: define el **modelo de datos** (dibuja el ER).\n- **Implementador**: construye el sistema **físicamente** en el SGBD (sobre todo DDL: `CREATE TABLE`).\n- **Desarrollador de aplicaciones**: hace **programas** que usan la base (sobre todo DML: `SELECT`, `INSERT`... dentro de su código).\n- **DBA** = **D**ata**B**ase **A**dministrator: manipula datos y esquemas, **establece privilegios** y administra usuarios (DCL: `GRANT`, `REVOKE`), copias de seguridad, rendimiento.\n\nUna misma persona puede tener varios roles." },
+      { t: "empareja", q: "Une cada rol con su tarea.", pares: [["Diseñador", "Dibuja el modelo ER del sistema"], ["Implementador", "Escribe los CREATE TABLE en el SGBD"], ["Desarrollador de aplicaciones", "Programa la app que hace SELECT e INSERT"], ["DBA", "Da y quita permisos a los usuarios"]], exp: "Cada rol usa sobre todo un lenguaje: implementador → DDL, desarrollador → DML, DBA → DCL (y de todo)." },
+      { t: "quiz", q: "¿Qué significa DBA?", ops: ["DataBase Administrator", "Data Backup Agent", "Database Builder Application", "Data Binary Access"], ok: 0, exp: "**D**ata**B**ase **A**dministrator: administrador de la base de datos." },
+      { t: "clasifica", q: "¿Quién lo hace?", cajas: ["Diseñador", "Implementador", "Desarrollador", "DBA"], items: [["Decidir que un empleado trabaja en un solo departamento", 0], ["Ejecutar `CREATE TABLE empleados (...)`", 1], ["Hacer la pantalla de altas de la app de recursos humanos", 2], ["`GRANT SELECT ON nominas TO contabilidad`", 3], ["Programar la copia de seguridad de cada noche", 3, "Copias, usuarios, rendimiento: tareas de administración, el DBA."], ["Escribir el `INSERT` que guarda un pedido desde la web", 2]], exp: "Diseño (qué datos y cómo se relacionan) → implementación (crearlo en el SGBD) → aplicaciones (usarlo) → administración (que funcione, sea seguro y no se pierda)." },
+      { t: "quiz", q: "El desarrollador de una app de reservas, ¿qué lenguaje usará sobre todo?", ops: ["DML", "DDL", "DCL"], ok: 0, exp: "**DML**: su app consulta (`SELECT`), crea (`INSERT`), cambia (`UPDATE`) y borra (`DELETE`) reservas. La estructura ya la creó el implementador." },
+      { t: "ordena", texto: true, q: "Ordena el ciclo de vida de una base de datos nueva.", lineas: ["El **diseñador** dibuja el modelo ER", "El **implementador** crea las tablas con DDL", "El **DBA** da permisos a los usuarios", "El **desarrollador** programa la app que usa los datos con DML"], exp: "Primero se piensa (diseño), luego se construye (implementación) y se administra (usuarios y permisos), y sobre eso se hacen las aplicaciones. En la práctica, el DBA sigue trabajando durante toda la vida del sistema." }
+    ]},
+    { id: "n4", titulo: "Tipos y elección", icono: "🧭", ejercicios: [
+      { t: "ficha", titulo: "Tipos de BBDD (diap. 18)", txt: "**Según el modelo**: jerárquicas, en red, relacionales, transaccionales, multidimensionales (cubos para análisis), orientadas a objetos, documentales, deductivas (hechos + reglas) y distribuidas (en varios nodos). No son cajones excluyentes.\n\n**Según el lenguaje**: **SQL** (relacionales) y **NoSQL** («not only SQL»): documentales (JSON, XML), clave-valor, columnas y grafos.\n\nEl mismo empleado en relacional (tablas, arriba) y como documento JSON (generado por SQLite con `json_object`):", tablas: ["ref:t1m2_juan", "ref:t1m2_ventas", "ref:t1m2_json"], txt2: "En **clave-valor** serían pares como `empleado:102:nombre → Juan García`; en **grafos**, nodos unidos por relaciones como `(Juan García)-[TRABAJA_EN]->(Ventas)`." },
+      { t: "empareja", q: "Une cada tipo (según el modelo) con su idea.", pares: [["Transaccional", "Muchas operaciones cortas y seguras a la vez"], ["Multidimensional", "Cubos: ventas por mes, tienda y producto"], ["Deductiva", "Hechos + reglas que deducen datos nuevos"], ["Distribuida", "Repartida en varios nodos, vista como una"], ["Orientada a objetos", "Guarda objetos como los de Java"]], exp: "Son cinco de los nueve tipos de la diapositiva 18. Los otros: jerárquica, en red, relacional y documental." },
+      { t: "quiz", q: "¿Cuántos pares clave-valor salen al convertir así a Juan García?", code: "SELECT 'empleado:102:' || key AS clave, value AS valor\nFROM json_each((SELECT json_object('nombre', nombre,\n  'puesto', puesto, 'dep_id', dep_id)\n  FROM empleados WHERE id = 102));", ops: ["3", "1", "4", "102"], ok: 0, ref: "t1m2_clave_valor", nfilas: true, exp: "**Tres**: `empleado:102:nombre`, `empleado:102:puesto` y `empleado:102:dep_id`. En una BD clave-valor (Redis) cada uno se lee al instante por su clave." },
+      { t: "clasifica", q: "¿Qué tipo NoSQL es cada representación del mismo empleado?", cajas: ["Documental", "Clave-valor", "Columnas", "Grafos"], items: [["Un JSON con el empleado y su departamento dentro", 0], ["`empleado:102:puesto` → `director`", 1], ["Fila 102 con `personal:nombre` y `trabajo:dep_id`", 2, "Columnas agrupadas en familias (personal, trabajo): Cassandra."], ["`(Juan García)-[TRABAJA_EN]->(Ventas)`", 3], ["MongoDB", 0], ["Neo4j", 3], ["Redis", 1], ["Cassandra", 2]], exp: "Documental = documentos completos; clave-valor = pares; columnas = filas con familias de columnas; grafos = nodos y relaciones." },
+      { t: "clasifica", q: "Reto de decisión (diap. 19): ¿qué base de datos elegirías?", cajas: ["Relacional embebida (SQLite)", "Relacional de servidor", "Documental", "Clave-valor", "Grafos"], items: [["App de notas personales: un usuario, unos MB, sin conexión", 0], ["Banco online: miles de usuarios a la vez y transferencias que no pueden quedarse a medias", 1, "Concurrencia, transacciones y recuperación ante caídas: relacional de servidor (PostgreSQL, Oracle)."], ["Red social: «amigos de mis amigos», «a quién seguir»", 4], ["Catálogo con productos de atributos muy distintos (libros, móviles, camisetas)", 2], ["Guardar las sesiones abiertas de una web para leerlas en microsegundos por su identificador", 3], ["Matrícula de una universidad: muchos usuarios a la vez, datos muy estructurados", 1], ["Agenda de contactos dentro de una app del móvil", 0], ["Rutas entre estaciones de metro: ¿cómo llego de A a B?", 4, "Estaciones (nodos) y conexiones (relaciones): grafo."]], exp: "Las preguntas de la diap. 19 deciden: ¿cuántos usuarios a la vez?, ¿qué tamaño?, ¿transacciones y recuperación?, ¿escalar?, ¿tiempo de respuesta?, ¿SQL o NoSQL? Hay más de una respuesta defendible; lo importante es el porqué." },
+      { t: "quiz", q: "Pregunta de la diap. 19: «¿Necesitaré transacciones y recuperación ante caídas?». Si la respuesta es sí, ¿qué buscas?", ops: ["Un SGBD transaccional", "Un fichero CSV", "Una BD deductiva", "Una hoja de cálculo"], ok: 0, exp: "Un SGBD **transaccional** garantiza que una operación (una transferencia) se haga **entera o nada**, y que lo confirmado sobreviva a una caída. Los relacionales de servidor lo son." }
+    ]}
+  ],
+  duelo: [
+    { q: "DDL significa…", ops: ["Data Definition Language", "Data Deletion Language", "Database Design Logic"], ok: 0 },
+    { q: "DML significa…", ops: ["Data Manipulation Language", "Data Modeling Language", "Database Management Logic"], ok: 0 },
+    { q: "DCL significa…", ops: ["Data Control Language", "Data Creation Language", "Database Copy Logic"], ok: 0 },
+    { q: "`CREATE TABLE` es…", ops: ["DDL", "DML", "DCL"], ok: 0 },
+    { q: "`SELECT` es…", ops: ["DML", "DDL", "DCL"], ok: 0 },
+    { q: "`GRANT` es…", ops: ["DCL", "DML", "DDL"], ok: 0 },
+    { q: "`DROP TABLE` es…", ops: ["DDL", "DML", "DCL"], ok: 0 },
+    { q: "`DELETE FROM` es…", ops: ["DML", "DDL", "DCL"], ok: 0 },
+    { q: "`GRANT` en SQLite…", ops: ["Da error: no existe", "Funciona", "Crea un usuario"], ok: 0 },
+    { q: "Cada hijo, un solo padre:", ops: ["Jerárquico", "En red", "Grafos"], ok: 0 },
+    { q: "Rombo en un diagrama ER:", ops: ["Relación", "Entidad", "Atributo"], ok: 0 },
+    { q: "UML significa…", ops: ["Unified Modeling Language", "Universal Markup Language", "User Model Logic"], ok: 0 },
+    { q: "Da y quita permisos:", ops: ["DBA", "Diseñador", "Desarrollador"], ok: 0 },
+    { q: "Dibuja el modelo de datos:", ops: ["Diseñador", "DBA", "Implementador"], ok: 0 },
+    { q: "«Amigos de mis amigos»:", ops: ["Grafos", "Clave-valor", "Columnas"], ok: 0 },
+    { q: "MongoDB es…", ops: ["Documental", "Relacional", "De grafos"], ok: 0 },
+    { q: "Cubos de ventas por mes × tienda × producto:", ops: ["Multidimensional", "Jerárquica", "Deductiva"], ok: 0 },
+    { q: "Hechos + reglas que deducen datos:", ops: ["Deductiva", "Distribuida", "Documental"], ok: 0 }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="bbdd_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var SAL=(typeof SALIDAS!=="undefined")?SALIDAS:{};
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+// --- resaltado: SQL (por defecto), XML/DTD y JSON. LANG lo fija cada ejercicio (ej.lang).
+var LANG="sql";
+var SQLKW=/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|AS|ON|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|NATURAL|USING|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|DISTINCT|ALL|UNION|INTERSECT|EXCEPT|EXISTS|CASE|WHEN|THEN|ELSE|END|INSERT|INTO|VALUES|DEFAULT|UPDATE|SET|DELETE|CREATE|TABLE|VIEW|INDEX|UNIQUE|DROP|ALTER|RENAME|TO|ADD|COLUMN|IF|PRIMARY|FOREIGN|KEY|REFERENCES|CHECK|CONSTRAINT|AUTOINCREMENT|CASCADE|RESTRICT|ACTION|NO|TEMP|REPLACE|PRAGMA|BEGIN|COMMIT|ROLLBACK|TRANSACTION|GRANT|REVOKE|COLLATE|DEFERRABLE|INITIALLY|DEFERRED|INTEGER|INT|TEXT|REAL|BLOB|NUMERIC|VARCHAR|CHAR|DATE|TIME|TIMESTAMP|DECIMAL|BOOLEAN|SMALLINT|COUNT|SUM|AVG|MIN|MAX|GROUP_CONCAT|TRUE|FALSE)\b/gi;
+function hlSql(l){var e=esc(l),cmt="";var m=e.match(/^(.*?)(--.*)$/);if(m&&(m[1].split("'").length%2===1)){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ var ss=[];e=e.replace(/'[^']*'|"[^"]*"/g,function(s){ss.push(s);return "\u0001"+String.fromCharCode(0xE000+ss.length-1)+"\u0002"});
+ e=e.replace(SQLKW,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+ e=e.replace(/\u0001([\uE000-\uF8FF])\u0002/g,function(_,i){var s=ss[i.charCodeAt(0)-0xE000];return s.charAt(0)==='"'?'<span class="t">'+s+'</span>':'<span class="s">'+s+'</span>'});return e+cmt}
+function hlXml(l){var e=esc(l);if(/^\s*&lt;!--/.test(e))return '<span class="c">'+e+'</span>';
+ return e.replace(/(&lt;[!?\/]?)([\w:.\-#]+)/g,'$1<span class="k">$2</span>').replace(/([\w:\-]+)=("[^"]*"|'[^']*')/g,'<span class="t">$1</span>=<span class="s">$2</span>').replace(/(#PCDATA|#REQUIRED|#IMPLIED|CDATA)/g,'<span class="n">$1</span>')}
+function hlJson(l){var e=esc(l);return e.replace(/("[^"]*")(\s*:)?/g,function(_,s,c){return c?'<span class="t">'+s+'</span>'+c:'<span class="s">'+s+'</span>'}).replace(/\b(true|false|null)\b/g,'<span class="k">$1</span>').replace(/(:\s*)(-?\d+(?:\.\d+)?)/g,'$1<span class="n">$2</span>')}
+function hlTexto(l){return esc(l)}
+function hlJava(l){return LANG==="xml"?hlXml(l):(LANG==="json"?hlJson(l):(LANG==="texto"?hlTexto(l):hlSql(l)))}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+(hlJava(l)||' ')+'</span>'});return '<pre>'+out+'</pre>'}
+// --- tablas: {cols:[...], filas:[[...]], pk:[nombres], titulo:"empleados"} o "ref:clave" (resultado real de salidas.json)
+function tablaDe(t){if(typeof t==="string"){var k=t.replace(/^ref:/,""),r=SAL[k];if(!r)return {cols:["?"],filas:[["falta la referencia "+k]]};return {cols:r.cols||[],filas:r.filas||[],titulo:null}}return t}
+function fmtTabla(t,opts){opts=opts||{};t=tablaDe(t);var w=h("div",{class:"tw"});if(t.titulo||opts.titulo)w.appendChild(h("div",{class:"cap"},[opts.titulo||t.titulo]));
+ if(!t.filas.length&&opts.vacia!==false){var tb0=h("table",{class:"t"});var tr0=h("tr");t.cols.forEach(function(c){tr0.appendChild(h("th",{},[c]))});tb0.appendChild(tr0);w.appendChild(tb0);w.appendChild(h("div",{class:"vacio-t"},["(0 filas)"]));return w}
+ var tb=h("table",{class:"t"+(t.cols.length>=5?" ancha":"")}),tr=h("tr");if(opts.num)tr.appendChild(h("th",{},["#"]));t.cols.forEach(function(c){tr.appendChild(h("th",{},[c]))});tb.appendChild(tr);
+ var pk=t.pk||[];t.filas.forEach(function(f,i){var r=h("tr",{"data-i":i,class:opts.pick?"pick":""});if(opts.num)r.appendChild(h("td",{class:"null"},[String(i+1)]));f.forEach(function(v,j){r.appendChild(h("td",{class:(v==="NULL"?"null":"")+(pk.indexOf(t.cols[j])>=0?" pk":"")},[String(v)]))});tb.appendChild(r)});
+ w.appendChild(tb);return w}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tablas(card,ej){(ej.tablas||[]).forEach(function(t){card.appendChild(fmtTabla(t))})}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// ficha: explicación breve ANTES de los retos que la usan (no puntúa). {t:"ficha", titulo, txt, tablas?, code?}
+TIPOS.ficha=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"FICHA"]));
+ if(ej.titulo)card.appendChild(h("h2",{},[ej.titulo]));card.appendChild(h("p",{html:md(ej.txt)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));if(ej.txt2)card.appendChild(h("p",{html:md(ej.txt2)}));
+ card.appendChild(h("button",{class:"btn",on:{click:function(){onRes(true);onNext()}}},["Entendido"]))};
+
+// filas: toca las filas de la tabla que devuelve (o que cambia, o que borra) la consulta. ok = índices (0..n-1)
+TIPOS.filas=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"¿QUÉ FILAS?"]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));
+ if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));
+ card.appendChild(h("p",{class:"mut"},[ej.ayuda||"Toca las filas que cumplen la consulta (puede ser ninguna). Vuelve a tocar para quitar."]));
+ var sel={},intentos=0,fin=false,tw=fmtTabla(ej.tabla,{pick:true,titulo:ej.titulo});card.appendChild(tw);
+ var filasDom=tw.querySelectorAll("tr[data-i]");
+ filasDom.forEach(function(r){r.addEventListener("click",function(){if(fin)return;var i=+r.getAttribute("data-i");if(sel[i]){delete sel[i];r.classList.remove("sel")}else{sel[i]=1;r.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function marcar(final){filasDom.forEach(function(r){var i=+r.getAttribute("data-i"),esOk=ej.ok.indexOf(i)>=0;r.classList.remove("ok","bad","falta");if(sel[i])r.classList.add(esOk?"ok":"bad");else if(final&&esOk)r.classList.add("ok");else if(!final&&esOk&&intentos>=2)r.classList.add("falta")})}
+ function comprobar(){if(fin)return;intentos++;fb.innerHTML="";var mias=Object.keys(sel).map(Number);
+   var ok=mias.length===ej.ok.length&&mias.every(function(i){return ej.ok.indexOf(i)>=0});
+   if(ok){fin=true;btn.remove();marcar(true);var p=acierto(intentos);feedback(fb,true,ej.ok.length?ej.ok.length+" fila(s).":"Ninguna fila: resultado vacío.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();sel={};ej.ok.forEach(function(i){sel[i]=1});marcar(true);var f=feedback(fb,false,"Estas eran las filas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();marcar(false);var sobran=mias.filter(function(i){return ej.ok.indexOf(i)<0}).length,faltan=ej.ok.filter(function(i){return mias.indexOf(i)<0}).length;
+     feedback(fb,false,(sobran?sobran+" fila(s) sobran (en rojo). ":"")+(faltan?"Faltan "+faltan+" fila(s)"+(intentos>=2?" (recuadradas)":"")+".":"")+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// resultado: ¿qué tabla devuelve? Opciones = tablas ({cols,filas} o "ref:clave")
+TIPOS.resultado=function(ej,cont,onRes,onNext){var intentos=0,fin=false;var card=tarjeta(cont,ej.tag||"¿QUÉ DEVUELVE?",ej);
+ var orden=ej.fijo?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));var grid=h("div",{class:"ops"});card.appendChild(grid);
+ orden.forEach(function(i,pos){var b=h("button",{class:"op tabla"});b.appendChild(h("div",{class:"mut",style:"font-size:13px"},["Opción "+"ABCDEF".charAt(pos)]));b.appendChild(fmtTabla(ej.ops[i]));
+   b.addEventListener("click",function(){if(fin)return;intentos++;if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+     else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,(ej.pistas&&ej.pistas[i])||ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+(e||' ')+'</span>'});pre.innerHTML='<pre>'+html+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){LANG=ej.lang||"sql";var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";LANG=q.lang||"sql";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>

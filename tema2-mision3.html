@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f766e">
+<title>Tema 2 · Misión 3 · Dibuja el diagrama ER</title>
+<style>
+:root{--bg:#f3f8f7;--card:#fff;--tx:#10201e;--mut:#5f716e;--acc:#0f766e;--accp:#dcf3ef;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#dbe6e4;--code:#0f1d1b;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1312;--card:#14201e;--tx:#eef6f4;--mut:#93a8a4;--acc:#2dd4bf;--accp:#123b36;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#25332f;--code:#07100e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#134e48;border-left-color:#2dd4bf}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #2dd4bf;border-radius:6px;padding:0 6px;color:#2dd4bf;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#134e48}pre .slot.cur{background:#1d6b63}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.tw{overflow-x:auto;margin:10px -10px;-webkit-overflow-scrolling:touch}
+.tw .cap{font-family:var(--mono);font-size:12.5px;color:var(--mut);margin:0 10px 3px}
+table.t{border-collapse:collapse;font-family:var(--mono);font-size:12px;min-width:100%;background:var(--card)}
+table.t th{background:var(--acc);color:#fff;font-weight:600;text-align:left;padding:5px 5px;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--bor);padding:6px 5px;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{padding-left:10px}table.t th:last-child,table.t td:last-child{padding-right:10px}
+table.t.ancha{font-size:11px}table.t td.null{color:var(--mut);font-style:italic}
+table.t tr.pick{cursor:pointer}table.t tr.sel td{background:var(--accp)}
+table.t tr.ok td{background:var(--okp)}table.t tr.bad td{background:var(--badp)}table.t tr.falta td{box-shadow:inset 0 0 0 2px var(--amb)}
+table.t td.pk{text-decoration:underline;font-weight:700}
+.vacio-t{font-family:var(--mono);font-size:13px;color:var(--mut);padding:6px 0}
+.op.tabla{padding:8px}.op.tabla .tw{margin:2px 0}
+.op.tabla.ok,.op.tabla.bad{opacity:1}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>var SALIDAS = {};
+// Tema 2 · Misión 3 · Dibuja el diagrama ER (diap. 19-43 del profesor). Sin SQL: diagramas en texto (lang "texto").
+var MISION = {
+  tema: "2", num: 3, titulo: "Dibuja el diagrama ER",
+  intro: "Ya conoces las piezas; ahora las **dibujas**. Símbolos de Chen, cardinalidades en el diagrama, relaciones reflexivas, n-arias y agregaciones, la **herencia** del ER extendido, la notación **pata de gallo**, UML y el método de **8 pasos** del profesor. En el móvil los diagramas se escriben en texto: `[Entidad]`, `<relación>` y `(atributo)`.",
+  niveles: [
+    { id: "n1", titulo: "Símbolos de Chen", icono: "🔷", ejercicios: [
+      { t: "ficha", titulo: "Los símbolos (diap. 19)", txt: "**Rectángulo**: conjunto de entidades (en singular). **Doble rectángulo**: entidad débil.\n**Rombo**: conjunto de relaciones. **Doble rombo**: relación que identifica a la débil.\n**Elipse**: atributo. **Subrayado**: clave primaria. **Subrayado discontinuo**: discriminante de la débil.\n**Doble elipse**: multivalorado. **Elipse discontinua**: derivado. **Elipse con elipses hijas**: compuesto.\n**Triángulo «ES»**: herencia (generalización / especialización).\n\nEn el móvil escribiremos: `[Entidad]`, `[[Débil]]`, `<relación>`, `(atributo)`." },
+      { t: "empareja", q: "Une cada símbolo con lo que representa.", pares: [["Rectángulo", "Conjunto de entidades"], ["Rombo", "Conjunto de relaciones"], ["Elipse", "Atributo"], ["Doble rectángulo", "Entidad débil"], ["Triángulo ES", "Herencia"]], exp: "Son los cinco símbolos básicos de la diapositiva 19. El nombre de la entidad va en **singular** (Alumno, no Alumnos)." },
+      { t: "empareja", q: "Y los atributos especiales:", pares: [["Doble elipse", "Multivalorado"], ["Elipse discontinua", "Derivado"], ["Nombre subrayado", "Clave primaria"], ["Subrayado discontinuo", "Discriminante"]], exp: "La doble línea sugiere «varios valores»; la discontinua, algo que **no se guarda** (se calcula) o una clave **parcial**." },
+      { t: "quiz", q: "¿Cómo se dibuja la **edad** si se calcula a partir de la fecha de nacimiento?", ops: ["Elipse discontinua", "Doble elipse", "Elipse subrayada", "Rombo"], ok: 0, exp: "Es un atributo **derivado** (diap. 9): elipse con borde discontinuo." },
+      { t: "quiz", q: "Un atributo compuesto como «Nombre completo» (diap. 24) se dibuja…", ops: ["Con una elipse de la que cuelgan elipses hijas (Nombre, Apellido 1, Apellido 2)", "Con una doble elipse", "Con un rombo", "Con tres rectángulos"], ok: 0, exp: "Compuesto = un valor con varias **partes**: la elipse padre se une a la entidad y las hijas, a la elipse padre." },
+      { t: "clasifica", q: "¿Con qué forma se dibuja cada elemento del ejemplo de la universidad?", cajas: ["Rectángulo", "Rombo", "Elipse"], items: [["Alumno", 0], ["Aula", 0], ["se matricula en", 1], ["dirige", 1], ["calificación", 2, "Es un atributo (de la relación se matricula en)."], ["NRP", 2, "Atributo clave: elipse con el nombre subrayado."], ["día", 2]], exp: "Sustantivos → rectángulos; verbos → rombos; propiedades → elipses, colgando de su entidad **o de su relación**." }
+    ]},
+    { id: "n2", titulo: "Leer el diagrama", icono: "👓", ejercicios: [
+      { t: "ficha", titulo: "Cardinalidades y relaciones especiales (diap. 20-24)", txt: "Junto a cada entidad se escribe la máxima (`1`, `N`, `M`) o el par **(mín, máx)**. Lectura del profesor: lo que hay **junto a una entidad** dice cuántas de **ella** van con **una** de la otra.\n**Reflexiva**: una entidad consigo misma, con **roles** (Empleado dirige Empleado: jefe y subordinado).\n**N-aria**: grado 3 o más; en la práctica se sustituye por una **entidad nueva** y relaciones binarias (Préstamo).\n**Agregación**: una relación tratada como entidad para relacionarla con otra (Entrevista ↔ Oferta de empleo); también se sustituye por una entidad.\n**Atributos en relaciones**: cuelgan del rombo (calificación, día, hora).", code: "[Profesor] (1,1) —<dirige>— (0,1) [Departamento]", lang: "texto" },
+      { t: "quiz", q: "Según este diagrama, ¿puede haber un departamento **sin director**?", code: "[Profesor] (1,1) —<dirige>— (0,1) [Departamento]", lang: "texto", ops: ["No: (1,1) junto a Profesor exige exactamente un director", "Sí: el 0 de (0,1) lo permite", "Depende del día"], ok: 0, exp: "Junto a Profesor está cuántos profesores dirigen **un** departamento: de 1 a 1. El (0,1) junto a Departamento dice que un profesor dirige 0 o 1 departamentos." },
+      { t: "quiz", q: "Y en ese mismo diagrama, ¿puede un profesor **no dirigir** ningún departamento?", code: "[Profesor] (1,1) —<dirige>— (0,1) [Departamento]", lang: "texto", ops: ["Sí: (0,1) junto a Departamento tiene mínima 0", "No: (1,1) lo impide", "Solo si es catedrático"], ok: 0, exp: "La mínima 0 = participación **opcional**: la mayoría de profesores no dirige nada." },
+      { t: "quiz", q: "«Persona **casada con** Persona» es una relación…", ops: ["Reflexiva 1:1", "Ternaria", "Reflexiva N:M", "Débil"], ok: 0, exp: "Diapositiva 21: un conjunto de entidades consigo mismo (reflexiva o involutiva), con cardinalidad 1:1." },
+      { t: "quiz", q: "¿Cómo se sustituye en la práctica la ternaria Estudiante–Libro–Biblioteca?", ops: ["Con una entidad Préstamo y tres relaciones binarias", "Con tres entidades débiles", "Con un atributo multivalorado", "No se puede sustituir"], ok: 0, exp: "Diapositiva 22: Préstamo se relaciona con Estudiante, Libro y Biblioteca (cada préstamo con 1 de cada; cada uno con N préstamos). Además, Préstamo puede tener atributos propios (fecha, devolución)." },
+      { t: "quiz", q: "En la agregación de la diapositiva 23, ¿qué se trata como si fuera una entidad?", ops: ["La relación «entrevista» entre Empresa y Solicitante", "La entidad Empresa", "El atributo fecha", "La oferta de empleo"], ok: 0, exp: "Agregación = encerrar una **relación** (y sus entidades) en un recuadro para relacionarla con otra entidad: la entrevista se hace **para** una oferta." },
+      { t: "clasifica", q: "¿Dónde cuelga cada atributo?", cajas: ["De una entidad", "De una relación"], items: [["NRP del profesor", 0], ["calificación (alumno en un grupo)", 1, "Necesita al alumno y al grupo."], ["día y hora de una clase en un aula", 1, "Necesitan al aula y al grupo (diap. 14)."], ["créditos de una asignatura", 0], ["gusto de un amigo por una cerveza", 1, "Depende del amigo y de la cerveza."], ["teléfono de un amigo", 0]], exp: "Pregunta: **¿de quién es este dato?** Si necesita a las dos entidades para tener sentido, es de la relación." }
+    ]},
+    { id: "n3", titulo: "Herencia", icono: "🧬", ejercicios: [
+      { t: "ficha", titulo: "ER extendido: herencia (diap. 27-28)", txt: "El ER **extendido** añade: entidades fuertes y débiles, cardinalidad mínima y máxima, atributos en relaciones, agregación y **herencia** (adaptada de la orientación a objetos).\n**Supertipo**: la entidad general (padre). **Subtipo**: cada subgrupo (hija). La hija **hereda** todos los atributos y relaciones del padre: no se repiten.\n**Especialización**: de arriba abajo (**top-down**): partir el padre en subgrupos.\n**Generalización**: de abajo arriba (**bottom-up**): juntar lo común en un padre nuevo.", code: "        [Automóvil] (Matrícula, marca)\n              |\n            <ES>\n   /          |          \\\n[Utilitario] [Autobús]  [Camión]\n(cilindrada, (asientos) (tara,\n color)                  cargaMáxima)", lang: "texto" },
+      { t: "quiz", q: "¿Qué atributos tiene un **Camión** en el ejemplo?", ops: ["Matrícula, marca, tara y cargaMáxima", "Solo tara y cargaMáxima", "Solo Matrícula y marca", "Matrícula, marca y asientos"], ok: 0, exp: "Hereda los del padre (Matrícula, marca) y añade los suyos (tara, cargaMáxima). Los asientos son del Autobús." },
+      { t: "clasifica", q: "¿Especialización o generalización?", cajas: ["Especialización (top-down)", "Generalización (bottom-up)"], items: [["Partimos de Cuenta y descubrimos corrientes y de ahorro", 0], ["Coche y Moto repiten matrícula y marca: creamos Vehículo", 1], ["Dividimos Empleado en Fijo y Temporal", 0], ["Profesor y Alumno tienen DNI y nombre: creamos Persona", 1], ["Partimos de Automóvil y separamos utilitarios, autobuses y camiones", 0]], exp: "Especialización: del padre a las hijas (designar subgrupos). Generalización: de las hijas al padre (síntesis de lo común)." },
+      { t: "empareja", q: "Une cada término con su definición.", pares: [["Supertipo", "La entidad general que incluye subgrupos"], ["Subtipo", "Cada uno de los subgrupos"], ["Especialización", "Diseño descendente (top-down)"], ["Generalización", "Diseño ascendente (bottom-up)"]], exp: "Definiciones de la diapositiva 28." },
+      { t: "quiz", q: "Al generalizar Coche (matrícula, marca, plazas) y Moto (matrícula, marca, cilindrada) en Vehículo, ¿qué sube al padre?", ops: ["matrícula y marca", "plazas y cilindrada", "Todos los atributos", "Ninguno"], ok: 0, exp: "Sube **lo común**. Lo específico (plazas, cilindrada) se queda en cada hija." },
+      { t: "quiz", q: "¿Cuál de estos **no** es un añadido del ER extendido según la diapositiva 27?", ops: ["Las claves foráneas", "La herencia", "La agregación", "Los atributos en las relaciones"], ok: 0, exp: "Las claves foráneas son del modelo **relacional** (misión 4). El ER extendido añade débiles, cardinalidad mínima y máxima, atributos en relaciones, agregación y herencia." }
+    ]},
+    { id: "n4", titulo: "Otras notaciones y método", icono: "🐓", ejercicios: [
+      { t: "ficha", titulo: "Pata de gallo, UML y los 8 pasos", txt: "**Pata de gallo** (Crow's Foot): sin rombos; atributos dentro de la caja. Cada extremo tiene dos marcas: la de **dentro** (junto a la caja) es la máxima (`|` = 1, pata = N) y la de **fuera**, la mínima (`○` = 0, `|` = 1). `○<` = cero o muchos; `||` = uno y solo uno. Una N:M con atributos se dibuja con una **caja asociativa** en medio.\n**UML** (Unified Modeling Language): entidad = clase, relación = asociación, cardinalidad = multiplicidad (`0..*`, `1..*`, `0..1`), herencia = generalización (flecha de triángulo hueco).\n\n**Método (diap. 43)**: 1 entidades, 2 relaciones, 3 atributos, 4 dominios, 5 claves, 6 jerarquías, 7 dibujar, 8 revisar con el usuario." },
+      { t: "empareja", q: "Une cada extremo de pata de gallo con su (mín, máx).", pares: [["`||`", "(1,1) uno y solo uno"], ["`○|`", "(0,1) cero o uno"], ["`|<`", "(1,N) uno o muchos"], ["`○<`", "(0,N) cero o muchos"]], exp: "La marca junto a la caja es la máxima; la exterior, la mínima." },
+      { t: "ordena", q: "Ordena los 8 pasos del diseño conceptual (diap. 43).", texto: true, lineas: ["Identificar las entidades", "Identificar las relaciones", "Identificar los atributos", "Determinar los dominios", "Determinar las claves", "Determinar las jerarquías de generalización", "Dibujar el diagrama ER", "Revisar el esquema con el usuario"], exp: "Primero las cosas (sustantivos), luego cómo se relacionan (verbos), luego sus propiedades, dominios y claves; las jerarquías; dibujar; y **revisar con el usuario**, el paso que más se olvida." },
+      { t: "clasifica", q: "Amigos, bares y cervezas (diap. 37): ¿qué es cada elemento?", cajas: ["Entidad", "Relación N:M", "Atributo de relación"], items: [["Amigo", 0], ["Bar", 0], ["Cerveza", 0], ["frecuenta", 1], ["ha probado", 1], ["sirve", 1], ["momento del día", 2, "Es de cada visita de un amigo a un bar: de «frecuenta»."], ["cuánto le gusta", 2, "Es de un amigo con una cerveza: de «ha probado»."]], exp: "Tres entidades, tres relaciones N:M (todas con mínima 0) y dos atributos de relación." },
+      { t: "quiz", q: "«Algunas cervezas no las ha probado nadie». ¿Qué fija?", ops: ["Mínima 0 en la participación de Cerveza en «ha probado»", "Máxima 0", "Que Cerveza es débil", "Que «ha probado» es 1:1"], ok: 0, exp: "Una cerveza puede estar relacionada con **cero** amigos: participación opcional." },
+      { t: "quiz", q: "En pata de gallo, la N:M «frecuenta» con el atributo momento se dibuja…", ops: ["Con una caja asociativa FRECUENTA (amigo, bar, momento)", "Con un rombo", "Con un atributo multivalorado en Amigo", "No se puede dibujar"], ok: 0, exp: "Sin rombos, la N:M con atributos se convierte en una caja asociativa con las claves de las dos entidades: es casi el **paso a tablas** de la misión 5." },
+      { t: "empareja", q: "Une cada elemento de ER con su equivalente en UML.", pares: [["Entidad", "Clase"], ["Relación", "Asociación"], ["Cardinalidad (0,N)", "Multiplicidad 0..*"], ["Herencia (ES)", "Generalización (triángulo hueco)"]], exp: "Diapositivas 41-42: es el mismo modelo con otro dibujo. UML = Unified Modeling Language." }
+    ]}
+  ],
+  duelo: [
+    { q: "Rombo en Chen:", ops: ["Relación", "Entidad", "Atributo"], ok: 0 },
+    { q: "Doble rectángulo:", ops: ["Entidad débil", "Entidad fuerte", "Herencia"], ok: 0 },
+    { q: "Doble elipse:", ops: ["Multivalorado", "Derivado", "Clave"], ok: 0 },
+    { q: "Elipse discontinua:", ops: ["Derivado", "Multivalorado", "Compuesto"], ok: 0 },
+    { q: "Triángulo ES:", ops: ["Herencia", "Agregación", "Relación ternaria"], ok: 0 },
+    { q: "Empleado dirige Empleado es…", ops: ["Reflexiva", "Ternaria", "Débil"], ok: 0 },
+    { q: "Una ternaria se sustituye por…", ops: ["Entidad + 3 binarias", "Un atributo", "Una herencia"], ok: 0 },
+    { q: "Relación tratada como entidad:", ops: ["Agregación", "Generalización", "Especialización"], ok: 0 },
+    { q: "Top-down =", ops: ["Especialización", "Generalización", "Agregación"], ok: 0 },
+    { q: "Bottom-up =", ops: ["Generalización", "Especialización", "Normalización"], ok: 0 },
+    { q: "La hija hereda del padre…", ops: ["Atributos y relaciones", "Solo la clave", "Nada"], ok: 0 },
+    { q: "En pata de gallo, ○< =", ops: ["Cero o muchos", "Uno y solo uno", "Cero o uno"], ok: 0 },
+    { q: "UML: una entidad es una…", ops: ["Clase", "Asociación", "Multiplicidad"], ok: 0 },
+    { q: "Multiplicidad UML de (1,N):", ops: ["1..*", "0..1", "1"], ok: 0, mono: true },
+    { q: "Paso 8 del método:", ops: ["Revisar con el usuario", "Dibujar", "Determinar claves"], ok: 0 },
+    { q: "La calificación cuelga de…", ops: ["La relación se matricula en", "Alumno", "Grupo"], ok: 0 }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="bbdd_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var SAL=(typeof SALIDAS!=="undefined")?SALIDAS:{};
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+// --- resaltado: SQL (por defecto), XML/DTD y JSON. LANG lo fija cada ejercicio (ej.lang).
+var LANG="sql";
+var SQLKW=/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|AS|ON|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|NATURAL|USING|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|DISTINCT|ALL|UNION|INTERSECT|EXCEPT|EXISTS|CASE|WHEN|THEN|ELSE|END|INSERT|INTO|VALUES|DEFAULT|UPDATE|SET|DELETE|CREATE|TABLE|VIEW|INDEX|UNIQUE|DROP|ALTER|RENAME|TO|ADD|COLUMN|IF|PRIMARY|FOREIGN|KEY|REFERENCES|CHECK|CONSTRAINT|AUTOINCREMENT|CASCADE|RESTRICT|ACTION|NO|TEMP|REPLACE|PRAGMA|BEGIN|COMMIT|ROLLBACK|TRANSACTION|GRANT|REVOKE|COLLATE|DEFERRABLE|INITIALLY|DEFERRED|INTEGER|INT|TEXT|REAL|BLOB|NUMERIC|VARCHAR|CHAR|DATE|TIME|TIMESTAMP|DECIMAL|BOOLEAN|SMALLINT|COUNT|SUM|AVG|MIN|MAX|GROUP_CONCAT|TRUE|FALSE)\b/gi;
+function hlSql(l){var e=esc(l),cmt="";var m=e.match(/^(.*?)(--.*)$/);if(m&&(m[1].split("'").length%2===1)){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ var ss=[];e=e.replace(/'[^']*'|"[^"]*"/g,function(s){ss.push(s);return "\u0001"+String.fromCharCode(0xE000+ss.length-1)+"\u0002"});
+ e=e.replace(SQLKW,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+ e=e.replace(/\u0001([\uE000-\uF8FF])\u0002/g,function(_,i){var s=ss[i.charCodeAt(0)-0xE000];return s.charAt(0)==='"'?'<span class="t">'+s+'</span>':'<span class="s">'+s+'</span>'});return e+cmt}
+function hlXml(l){var e=esc(l);if(/^\s*&lt;!--/.test(e))return '<span class="c">'+e+'</span>';
+ return e.replace(/(&lt;[!?\/]?)([\w:.\-#]+)/g,'$1<span class="k">$2</span>').replace(/([\w:\-]+)=("[^"]*"|'[^']*')/g,'<span class="t">$1</span>=<span class="s">$2</span>').replace(/(#PCDATA|#REQUIRED|#IMPLIED|CDATA)/g,'<span class="n">$1</span>')}
+function hlJson(l){var e=esc(l);return e.replace(/("[^"]*")(\s*:)?/g,function(_,s,c){return c?'<span class="t">'+s+'</span>'+c:'<span class="s">'+s+'</span>'}).replace(/\b(true|false|null)\b/g,'<span class="k">$1</span>').replace(/(:\s*)(-?\d+(?:\.\d+)?)/g,'$1<span class="n">$2</span>')}
+function hlTexto(l){return esc(l)}
+function hlJava(l){return LANG==="xml"?hlXml(l):(LANG==="json"?hlJson(l):(LANG==="texto"?hlTexto(l):hlSql(l)))}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+(hlJava(l)||' ')+'</span>'});return '<pre>'+out+'</pre>'}
+// --- tablas: {cols:[...], filas:[[...]], pk:[nombres], titulo:"empleados"} o "ref:clave" (resultado real de salidas.json)
+function tablaDe(t){if(typeof t==="string"){var k=t.replace(/^ref:/,""),r=SAL[k];if(!r)return {cols:["?"],filas:[["falta la referencia "+k]]};return {cols:r.cols||[],filas:r.filas||[],titulo:null}}return t}
+function fmtTabla(t,opts){opts=opts||{};t=tablaDe(t);var w=h("div",{class:"tw"});if(t.titulo||opts.titulo)w.appendChild(h("div",{class:"cap"},[opts.titulo||t.titulo]));
+ if(!t.filas.length&&opts.vacia!==false){var tb0=h("table",{class:"t"});var tr0=h("tr");t.cols.forEach(function(c){tr0.appendChild(h("th",{},[c]))});tb0.appendChild(tr0);w.appendChild(tb0);w.appendChild(h("div",{class:"vacio-t"},["(0 filas)"]));return w}
+ var tb=h("table",{class:"t"+(t.cols.length>=5?" ancha":"")}),tr=h("tr");if(opts.num)tr.appendChild(h("th",{},["#"]));t.cols.forEach(function(c){tr.appendChild(h("th",{},[c]))});tb.appendChild(tr);
+ var pk=t.pk||[];t.filas.forEach(function(f,i){var r=h("tr",{"data-i":i,class:opts.pick?"pick":""});if(opts.num)r.appendChild(h("td",{class:"null"},[String(i+1)]));f.forEach(function(v,j){r.appendChild(h("td",{class:(v==="NULL"?"null":"")+(pk.indexOf(t.cols[j])>=0?" pk":"")},[String(v)]))});tb.appendChild(r)});
+ w.appendChild(tb);return w}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tablas(card,ej){(ej.tablas||[]).forEach(function(t){card.appendChild(fmtTabla(t))})}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// ficha: explicación breve ANTES de los retos que la usan (no puntúa). {t:"ficha", titulo, txt, tablas?, code?}
+TIPOS.ficha=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"FICHA"]));
+ if(ej.titulo)card.appendChild(h("h2",{},[ej.titulo]));card.appendChild(h("p",{html:md(ej.txt)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));if(ej.txt2)card.appendChild(h("p",{html:md(ej.txt2)}));
+ card.appendChild(h("button",{class:"btn",on:{click:function(){onRes(true);onNext()}}},["Entendido"]))};
+
+// filas: toca las filas de la tabla que devuelve (o que cambia, o que borra) la consulta. ok = índices (0..n-1)
+TIPOS.filas=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"¿QUÉ FILAS?"]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));
+ if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));
+ card.appendChild(h("p",{class:"mut"},[ej.ayuda||"Toca las filas que cumplen la consulta (puede ser ninguna). Vuelve a tocar para quitar."]));
+ var sel={},intentos=0,fin=false,tw=fmtTabla(ej.tabla,{pick:true,titulo:ej.titulo});card.appendChild(tw);
+ var filasDom=tw.querySelectorAll("tr[data-i]");
+ filasDom.forEach(function(r){r.addEventListener("click",function(){if(fin)return;var i=+r.getAttribute("data-i");if(sel[i]){delete sel[i];r.classList.remove("sel")}else{sel[i]=1;r.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function marcar(final){filasDom.forEach(function(r){var i=+r.getAttribute("data-i"),esOk=ej.ok.indexOf(i)>=0;r.classList.remove("ok","bad","falta");if(sel[i])r.classList.add(esOk?"ok":"bad");else if(final&&esOk)r.classList.add("ok");else if(!final&&esOk&&intentos>=2)r.classList.add("falta")})}
+ function comprobar(){if(fin)return;intentos++;fb.innerHTML="";var mias=Object.keys(sel).map(Number);
+   var ok=mias.length===ej.ok.length&&mias.every(function(i){return ej.ok.indexOf(i)>=0});
+   if(ok){fin=true;btn.remove();marcar(true);var p=acierto(intentos);feedback(fb,true,ej.ok.length?ej.ok.length+" fila(s).":"Ninguna fila: resultado vacío.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();sel={};ej.ok.forEach(function(i){sel[i]=1});marcar(true);var f=feedback(fb,false,"Estas eran las filas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();marcar(false);var sobran=mias.filter(function(i){return ej.ok.indexOf(i)<0}).length,faltan=ej.ok.filter(function(i){return mias.indexOf(i)<0}).length;
+     feedback(fb,false,(sobran?sobran+" fila(s) sobran (en rojo). ":"")+(faltan?"Faltan "+faltan+" fila(s)"+(intentos>=2?" (recuadradas)":"")+".":"")+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// resultado: ¿qué tabla devuelve? Opciones = tablas ({cols,filas} o "ref:clave")
+TIPOS.resultado=function(ej,cont,onRes,onNext){var intentos=0,fin=false;var card=tarjeta(cont,ej.tag||"¿QUÉ DEVUELVE?",ej);
+ var orden=ej.fijo?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));var grid=h("div",{class:"ops"});card.appendChild(grid);
+ orden.forEach(function(i,pos){var b=h("button",{class:"op tabla"});b.appendChild(h("div",{class:"mut",style:"font-size:13px"},["Opción "+"ABCDEF".charAt(pos)]));b.appendChild(fmtTabla(ej.ops[i]));
+   b.addEventListener("click",function(){if(fin)return;intentos++;if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+     else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,(ej.pistas&&ej.pistas[i])||ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+(e||' ')+'</span>'});pre.innerHTML='<pre>'+html+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){LANG=ej.lang||"sql";var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";LANG=q.lang||"sql";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>

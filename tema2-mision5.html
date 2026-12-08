@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f766e">
+<title>Tema 2 · Misión 5 · Paso a tablas</title>
+<style>
+:root{--bg:#f3f8f7;--card:#fff;--tx:#10201e;--mut:#5f716e;--acc:#0f766e;--accp:#dcf3ef;--ok:#1a8f3c;--okp:#e2f5e8;--bad:#c62828;--badp:#fde7e7;--amb:#b26a00;--ambp:#fff3dc;--bor:#dbe6e4;--code:#0f1d1b;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1312;--card:#14201e;--tx:#eef6f4;--mut:#93a8a4;--acc:#2dd4bf;--accp:#123b36;--ok:#4cd27a;--okp:#15351f;--bad:#ff6b6b;--badp:#3d1a1a;--amb:#ffbf47;--ambp:#3a2c10;--bor:#25332f;--code:#07100e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header .t{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pts{font-variant-numeric:tabular-nums;font-weight:700}
+header .racha{background:rgba(255,255,255,.2);border-radius:14px;padding:2px 9px;font-size:14px}
+header button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bor);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:24px;margin:4px 0 6px}h2{font-size:19px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+code,pre{font-family:var(--mono);font-size:14.5px}
+code{background:var(--accp);padding:1px 5px;border-radius:5px}
+pre{background:var(--code);color:#e8e8f0;padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+pre .k{color:#c792ea}pre .s{color:#c3e88d}pre .c{color:#7a7a90;font-style:italic}pre .n{color:#f78c6c}pre .t{color:#82aaff}
+pre .ln{display:block;margin:0 -12px;padding:0 12px 0 8px;border-left:4px solid transparent}
+pre .ln.pick{cursor:pointer}pre .ln.sel{background:#134e48;border-left-color:#2dd4bf}
+pre .ln.ok{background:#1f4d2a;border-left-color:#4cd27a}pre .ln.bad{background:#5e2626;border-left-color:#ff6b6b}
+pre .num{display:inline-block;width:22px;color:#6b6b7b;user-select:none}
+pre .slot{display:inline-block;min-width:70px;border:2px dashed #2dd4bf;border-radius:6px;padding:0 6px;color:#2dd4bf;text-align:center;cursor:pointer;line-height:1.3}
+pre .slot.full{border-style:solid;color:#fff;background:#134e48}pre .slot.cur{background:#1d6b63}pre .slot.ok{border-color:#4cd27a;background:#1f4d2a}pre .slot.bad{border-color:#ff6b6b;background:#5e2626}
+.tw{overflow-x:auto;margin:10px -10px;-webkit-overflow-scrolling:touch}
+.tw .cap{font-family:var(--mono);font-size:12.5px;color:var(--mut);margin:0 10px 3px}
+table.t{border-collapse:collapse;font-family:var(--mono);font-size:12px;min-width:100%;background:var(--card)}
+table.t th{background:var(--acc);color:#fff;font-weight:600;text-align:left;padding:5px 5px;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--bor);padding:6px 5px;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{padding-left:10px}table.t th:last-child,table.t td:last-child{padding-right:10px}
+table.t.ancha{font-size:11px}table.t td.null{color:var(--mut);font-style:italic}
+table.t tr.pick{cursor:pointer}table.t tr.sel td{background:var(--accp)}
+table.t tr.ok td{background:var(--okp)}table.t tr.bad td{background:var(--badp)}table.t tr.falta td{box-shadow:inset 0 0 0 2px var(--amb)}
+table.t td.pk{text-decoration:underline;font-weight:700}
+.vacio-t{font-family:var(--mono);font-size:13px;color:var(--mut);padding:6px 0}
+.op.tabla{padding:8px}.op.tabla .tw{margin:2px 0}
+.op.tabla.ok,.op.tabla.bad{opacity:1}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600;background:var(--acc);color:#fff;margin-top:10px}
+.btn.sec{background:var(--accp);color:var(--acc)}.btn:disabled{opacity:.45}
+.nivel{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.nivel .ic{font-size:28px;width:40px;text-align:center}.nivel .n{flex:1}.nivel .n b{display:block}.nivel .prog{font-size:14px;color:var(--mut)}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.ops.c2{grid-template-columns:1fr 1fr}.ops.c3{grid-template-columns:1fr 1fr 1fr}
+.op{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;text-align:left}
+.op.mono{font-family:var(--mono);font-size:14.5px}
+.op.sel{border-color:var(--acc);background:var(--accp)}.op.ok{border-color:var(--ok);background:var(--okp)}.op.bad{border-color:var(--bad);background:var(--badp)}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:16px}.fb.ok{background:var(--okp);color:var(--ok)}.fb.bad{background:var(--badp);color:var(--bad)}.fb b{display:block}
+.fb .exp{color:var(--tx);margin-top:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:14px;border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;text-align:left;max-width:100%}
+.chip.txt{font-family:inherit;font-size:15px}.chip.used{opacity:.3}
+.prog-lines{background:var(--code);border-radius:12px;padding:8px 12px;min-height:60px;margin-top:10px}
+.prog-lines div{color:#e8e8f0;font-family:var(--mono);font-size:14px;padding:6px 0;border-bottom:1px dashed #333;white-space:pre-wrap}
+.prog-lines.txt div{font-family:inherit;font-size:15px}
+.prog-lines div:last-child{border:0}.prog-lines .vacio{color:#777;font-style:italic}
+.prog-lines div.ok{color:#4cd27a}.prog-lines div.bad{color:#ff6b6b}
+.barra{height:6px;background:var(--bor);border-radius:3px;margin:8px 0 14px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acc)}
+.big{font-size:44px;text-align:center;margin:10px 0;font-weight:800}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:800;color:var(--amb)}
+.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;background:var(--accp);color:var(--acc);margin-bottom:6px}
+.hidden{display:none}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{border:2px solid var(--bor);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:15px;text-align:left;min-height:52px}
+.par.sel{border-color:var(--acc);background:var(--accp)}.par.link{border-color:var(--amb);background:var(--ambp)}.par.ok{border-color:var(--ok);background:var(--okp)}.par.bad{border-color:var(--bad);background:var(--badp)}
+.par small{display:block;color:var(--mut);font-size:12px}
+.item{background:var(--accp);border-radius:12px;padding:14px;font-size:17px;margin-top:10px;min-height:70px;display:flex;align-items:center}
+.logro{display:flex;align-items:center;gap:10px;background:var(--ambp);color:var(--amb);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver">‹</button><div class="t" id="htitle"></div><span class="racha" id="hracha">🔥 0</span><span class="pts" id="hpts">0</span></header>
+<main id="app"></main>
+<script>var SALIDAS = {"t2m5_departamentos": {"cols": ["id", "nombre", "director_nrp"], "filas": [["1", "Tecnologías de la Información", "P001"], ["2", "Matemática Aplicada", "P004"], ["3", "Ingeniería del Software", "P006"]], "error": null}, "t2m5_dirige_null": {"cols": [], "filas": [], "error": "NOT NULL constraint failed: departamento.director_nrp"}, "t2m5_dirige_repetido": {"cols": [], "filas": [], "error": "UNIQUE constraint failed: departamento.director_nrp"}, "t2m5_fks": {"cols": ["tabla", "columna_fk", "apunta_a"], "filas": [["departamento", "director_nrp", "profesor"], ["grupo", "asignatura_id", "asignatura"], ["horario", "aula_id", "aula"], ["horario", "grupo_id", "grupo"], ["imparte", "grupo_id", "grupo"], ["imparte", "profesor_nrp", "profesor"], ["matricula", "alumno_dni", "alumno"], ["matricula", "grupo_id", "grupo"], ["profesor", "dep_id", "departamento"]], "error": null}, "t2m5_fks_nm": {"cols": ["tabla", "columna_fk", "apunta_a"], "filas": [["matricula", "grupo_id", "grupo"], ["matricula", "alumno_dni", "alumno"], ["imparte", "grupo_id", "grupo"], ["imparte", "profesor_nrp", "profesor"], ["horario", "grupo_id", "grupo"], ["horario", "aula_id", "aula"]], "error": null}, "t2m5_grupos": {"cols": ["id", "tipo", "asignatura_id"], "filas": [["BD1-T", "teoría", "BD1"], ["BD1-L1", "laboratorio", "BD1"], ["BD1-L2", "laboratorio", "BD1"], ["MTP-T", "teoría", "MTP"], ["ALG-T", "teoría", "ALG"], ["EST-T", "teoría", "EST"]], "error": null}, "t2m5_jerarquia": {"cols": ["matricula", "marca", "tara", "cargaMaxima"], "filas": [["9012JKL", "Volvo", "8.5", "18.0"], ["3456MNP", "Iveco", "6.0", "12.0"]], "error": null}, "t2m5_jerarquia_huerfano": {"cols": [], "filas": [], "error": "FOREIGN KEY constraint failed"}, "t2m5_matricula_dup": {"cols": [], "filas": [], "error": "UNIQUE constraint failed: matricula.alumno_dni, matricula.grupo_id"}, "t2m5_tablas": {"cols": ["tabla"], "filas": [["alumno"], ["asignatura"], ["aula"], ["departamento"], ["grupo"], ["horario"], ["imparte"], ["matricula"], ["profesor"]], "error": null}, "t2m5_tienda": {"cols": ["usuario", "pedido", "producto", "cantidad"], "filas": [["Ana", "1", "Ablaneda", "1"], ["Ana", "1", "La Puerta de Ishtar", "1"], ["Ana", "3", "Ishtar: Pantalla", "1"], ["Luis", "2", "Ablaneda", "2"]], "error": null}, "t2m5_tienda_mal": {"cols": [], "filas": [], "error": "UNIQUE constraint failed: pedido.id"}};
+// Tema 2 · Misión 5 · Paso a tablas (diap. 52-60 del profesor). Bases: universidad y bases vacías (tienda, jerarquía).
+var MISION = {
+  tema: "2", num: 5, titulo: "Paso a tablas",
+  intro: "Unas pocas reglas convierten cualquier diagrama ER en tablas: entidades, débiles, relaciones 1:1, 1:N, N:M, n-arias y jerarquías. Comprobarás con el catálogo de SQLite que la base **universidad** es exactamente el paso a tablas de su diagrama y harás que la **tienda** de la diapositiva 60 responda preguntas.",
+  niveles: [
+    { id: "n1", titulo: "Entidades y débiles", icono: "🧱", ejercicios: [
+      { t: "ficha", titulo: "Paso a tablas (diap. 52-53)", txt: "«Paso a tablas» = convertir el diseño **conceptual** (ER) en el **lógico** (relacional). Proceso casi mecánico que depende del **grado**, la **cardinalidad** y las **mínimas** (obligatoria/opcional). Objetivo: mínima redundancia y máxima coherencia.\n\n**Entidad** → tabla; atributos → columnas; clave → PRIMARY KEY: `EMPLEADO (DNI, NSS, nombre, apellido, sueldo)`.\n**Débil** → su tabla recibe la clave del fuerte, que junto al **discriminante** forma la PK: `PAGO (prestamo_num, num_pago, fecha, importe)`.\nUn atributo **multivalorado** no cabe en una casilla: va a su propia tabla." },
+      { t: "quiz", q: "La entidad débil Pago (discriminante `num_pago`) depende de Préstamo (clave `num`). ¿Cuál es la PK de su tabla?", ops: ["(prestamo_num, num_pago)", "(num_pago)", "(prestamo_num)", "Una subrogada nueva"], ok: 0, exp: "Diapositiva 53: la clave de la entidad de la que depende + el discriminante. `prestamo_num` es a la vez parte de la PK y FK." },
+      { t: "quiz", q: "¿Qué se hace con un atributo **multivalorado** (teléfonos de un empleado)?", ops: ["Una tabla aparte (dni, telefono)", "Una columna con todos los teléfonos separados por comas", "Una columna por teléfono: tel1, tel2, tel3", "Se ignora"], ok: 0, exp: "Una casilla = un valor (1FN, misión 6). Varias columnas tampoco: ¿y si alguien tiene cuatro? Tabla aparte con PK (dni, telefono)." },
+      { t: "empareja", q: "Une cada elemento del ER con lo que produce.", pares: [["Entidad", "Una tabla"], ["Atributo", "Una columna"], ["Clave de la entidad", "PRIMARY KEY"], ["Discriminante de la débil", "Parte de la PK, con la clave del fuerte"]], exp: "Las reglas de la diapositiva 53." },
+      { t: "quiz", q: "¿Cuántas tablas salen de la entidad EMPLEADO (DNI, NSS, nombre, apellido, sueldo)?", ops: ["1", "5", "2", "0"], ok: 0, exp: "Una entidad = **una** tabla con cinco columnas. Las columnas no son tablas." },
+      { t: "ordena", q: "Ordena el CREATE TABLE de la entidad débil. Sobra una línea.", lineas: ["CREATE TABLE pago (", "  prestamo_num INTEGER NOT NULL REFERENCES prestamo(num),", "  num_pago INTEGER NOT NULL,", "  importe REAL NOT NULL,", "  PRIMARY KEY (prestamo_num, num_pago)", ");"], extra: ["  PRIMARY KEY (num_pago)"], exp: "La PK de la débil es **compuesta**: clave del fuerte + discriminante. `num_pago` solo se repite entre préstamos." }
+    ]},
+    { id: "n2", titulo: "1:1 y 1:N", icono: "🔑", ejercicios: [
+      { t: "ficha", titulo: "1:1 y 1:N: sin tabla nueva (diap. 54-55)", txt: "**1:N** → la clave del lado **1** viaja como **FK** al lado **N** (y los atributos de la relación, también al lado N). `PROFESOR (DNI, …, idDespacho)`; en la universidad, `grupo.asignatura_id`.\n**1:1** → una FK, según las mínimas:\n- **Distintas** (0,1)-(1,1): la clave de la entidad con cardinalidad 1 va a la de cardinalidad 0. En «dirige»: `departamento.director_nrp`.\n- **Iguales**: en cualquiera de las dos.\nPara que siga siendo 1:1, la FK lleva `UNIQUE`; con mínima 1, `NOT NULL`. (Con mínimas 0-0 debe admitir NULL.)", tablas: ["ref:t2m5_departamentos"] },
+      { t: "quiz", q: "Asignatura 1:N Grupo. ¿Dónde va la FK?", ops: ["`grupo.asignatura_id`", "`asignatura.grupo_id`", "En una tabla nueva", "En las dos"], ok: 0, exp: "En el lado **N**: cada grupo tiene **una** asignatura, cabe en una casilla. Al revés, una asignatura necesitaría varios grupos en una casilla.", tablas: ["ref:t2m5_grupos"] },
+      { t: "quiz", q: "Otro departamento dirigido por P001, que ya dirige el 1:", code: "INSERT INTO departamento VALUES (4, 'Robótica', 'P001');", ops: ["Error: UNIQUE constraint failed: departamento.director_nrp", "Se inserta", "Error: NOT NULL constraint failed"], ok: 0, ref: "t2m5_dirige_repetido", error: true, exp: "El `UNIQUE` de la FK hace que un profesor dirija **como mucho uno**: es la máxima 1 de (0,1)." },
+      { t: "quiz", q: "¿Y un departamento **sin** director?", code: "INSERT INTO departamento VALUES (4, 'Robótica', NULL);", ops: ["Error: NOT NULL constraint failed: departamento.director_nrp", "Se inserta con director NULL", "Error: UNIQUE constraint failed"], ok: 0, ref: "t2m5_dirige_null", error: true, exp: "`NOT NULL` es la mínima 1 de (1,1): todo departamento debe tener director (requisito 4)." },
+      { t: "clasifica", q: "¿Crea tabla nueva o solo una FK?", cajas: ["Solo una FK", "Tabla nueva"], items: [["Profesor N:1 Departamento (pertenece a)", 0], ["Asignatura 1:N Grupo", 0], ["Profesor 1:1 Departamento (dirige)", 0], ["Alumno N:M Grupo", 1], ["Aula N:M Grupo (con día y hora)", 1], ["Estudiante–Libro–Biblioteca (ternaria)", 1]], exp: "1:1 y 1:N → FK. N:M y n-arias → tabla nueva." },
+      { t: "quiz", q: "Departamento 1:N Profesor (pertenece a). ¿Dónde va la FK?", ops: ["`profesor.dep_id`", "`departamento.profesor_nrp`", "Tabla nueva `pertenece`"], ok: 0, exp: "Lado N = Profesor. En la base universidad: `dep_id INTEGER NOT NULL REFERENCES departamento(id)` (NOT NULL porque todo profesor pertenece a uno)." },
+      { t: "caza", q: "Paso a tablas de «Profesor (1,1) dirige (0,1) Departamento». ¿Qué línea sobra o falla?", code: "CREATE TABLE departamento (\n  id           INTEGER PRIMARY KEY,\n  nombre       TEXT NOT NULL,\n  director_nrp TEXT NOT NULL REFERENCES profesor(nrp)\n);", malas: [3], pista: "¿Qué impide que P001 dirija dos departamentos?", exp: "Falta `UNIQUE`: sin él, un profesor podría dirigir varios y la relación sería 1:N. La línea buena: `director_nrp TEXT NOT NULL UNIQUE REFERENCES profesor(nrp)`." }
+    ]},
+    { id: "n3", titulo: "N:M, n-arias y jerarquías", icono: "🧮", ejercicios: [
+      { t: "ficha", titulo: "Tabla nueva (diap. 56-58)", txt: "**N:M** → tabla nueva con las claves de las dos entidades (su combinación suele ser la PK) y los atributos de la relación: `EVALUACIÓN (DNI, Código, nota)`; en la universidad, `matricula`, `imparte` y `horario`.\n**n-aria** → igual, con las claves de las n entidades.\n**Jerarquía** → tabla del padre con la PK y los atributos comunes (y opcionalmente un `[tipo]`) + una tabla por hijo con **la misma PK** (que es FK hacia el padre) y sus atributos propios:\n`AUTOMOVIL (Matrícula, marca, [tipo])` · `UTILITARIO (Matrícula, cilindrada, color)` · `AUTOBUS (Matrícula, asientos)` · `CAMIÓN (Matrícula, tara, cargaMaxima)`" },
+      { t: "quiz", q: "Juan ya está matriculado en BD1-T. ¿Qué pasa?", code: "INSERT INTO matricula VALUES ('11111111A', 'BD1-T', 9.0);", ops: ["Error: UNIQUE constraint failed (PK compuesta)", "Se inserta una segunda matrícula", "Se actualiza la nota a 9.0"], ok: 0, ref: "t2m5_matricula_dup", error: true, exp: "La PK (`alumno_dni`, `grupo_id`) impide repetir la pareja. Para cambiar la nota haría falta un `UPDATE`." },
+      { t: "quiz", q: "¿Cuántas tablas salen de: Estudiante, Libro, Biblioteca y la ternaria «préstamo»?", ops: ["4", "3", "1", "6"], ok: 0, exp: "Diapositiva 57: una tabla por entidad (3) + una para la relación (1) = 4." },
+      { t: "resultado", q: "Jerarquía en SQLite: ¿qué devuelve la reunión del padre con la hija camion?", code: "SELECT a.matricula, a.marca, c.tara, c.cargaMaxima\nFROM automovil a JOIN camion c ON c.matricula = a.matricula;", ops: ["ref:t2m5_jerarquia", { cols: ["matricula", "marca", "tara", "cargaMaxima"], filas: [["1234BCD", "Seat", "NULL", "NULL"], ["5678FGH", "Irizar", "NULL", "NULL"], ["9012JKL", "Volvo", "8.5", "18.0"], ["3456MNP", "Iveco", "6.0", "12.0"]] }], ok: 0, ref: "t2m5_jerarquia", exp: "Solo los dos camiones: el JOIN une cada camión con **su** fila de automóvil por la PK compartida. El utilitario y el autobús no tienen fila en `camion`." },
+      { t: "quiz", q: "Un camión cuya matrícula no existe en `automovil`:", code: "INSERT INTO camion VALUES ('0000XYZ', 7.0, 15.0);", ops: ["Error: FOREIGN KEY constraint failed", "Se inserta", "Crea el automóvil automáticamente"], ok: 0, ref: "t2m5_jerarquia_huerfano", error: true, exp: "La PK de la hija es FK hacia el padre: todo camión **es un** automóvil." },
+      { t: "hueco", q: "Completa la tabla de la N:M `cursa` (con el atributo nota):", code: "CREATE TABLE evaluacion (\n  dni    TEXT ___ estudiante(dni),\n  codigo TEXT REFERENCES asignatura(codigo),\n  nota   REAL,\n  PRIMARY KEY (___, codigo)\n);", huecos: ["REFERENCES", "dni"], chips: ["nota", "UNIQUE", "FOREIGN"], exp: "Las dos claves importadas son FK y juntas forman la PK; la nota es el atributo de la relación." },
+      { t: "empareja", q: "Une cada tabla de la universidad con la relación del ER que implementa.", pares: [["`matricula`", "se matricula en (N:M)"], ["`imparte`", "enseña (N:M)"], ["`horario`", "asignada a (N:M, día, hora)"], ["`grupo.asignatura_id`", "impartida en (1:N)"], ["`departamento.director_nrp`", "dirige (1:1)"]], exp: "Tres N:M → tres tablas; la 1:N y la 1:1 → columnas FK." }
+    ]},
+    { id: "n4", titulo: "Universidad y tienda", icono: "🛒", ejercicios: [
+      { t: "ficha", titulo: "Comprobación con la base real", txt: "Universidad: 6 entidades (alumno, asignatura, aula, departamento, grupo, profesor) + 3 relaciones N:M (matricula, imparte, horario) = **9 tablas**. Las 1:N y la 1:1 son FK.\nEl catálogo de SQLite lo confirma: `sqlite_master` lista las tablas y `pragma_foreign_key_list` sus FK.\n\nTienda (diap. 60): `CATEGORÍA (id, nombre)` · `PRODUCTO (id, nombre, descripción, precio, en_portada, importancia, idCategoría)` · `USUARIO (id, nombre, apellidos, password, email, es_admin)` · `PEDIDO (id, fecha, total, idUsuario)` · `PRODUCTO_PEDIDO (idPedido, idProducto, precio, cantidad)`.", tablas: ["ref:t2m5_fks"] },
+      { t: "quiz", q: "¿Cuántas tablas tiene la base universidad?", code: "SELECT name AS tabla FROM sqlite_master\nWHERE type = 'table' ORDER BY name;", ops: ["9", "6", "12", "7"], ok: 0, ref: "t2m5_tablas", nfilas: true, exp: "6 entidades + 3 N:M. Lo dicen las reglas y lo confirma el catálogo." },
+      { t: "filas", q: "Toca las FK que vienen de relaciones **N:M** (columnas de tablas nuevas).", tabla: "ref:t2m5_fks", ok: [2, 3, 4, 5, 6, 7], ref: "t2m5_fks_nm", exp: "Las de `horario`, `imparte` y `matricula`: cada tabla N:M tiene **dos** FK. Las otras tres (`departamento.director_nrp`, `grupo.asignatura_id`, `profesor.dep_id`) son las de la 1:1 y las dos 1:N." },
+      { t: "quiz", q: "Tienda: 4 entidades, dos 1:N y una N:M. ¿Cuántas tablas?", ops: ["5", "4", "7", "3"], ok: 0, exp: "4 entidades + 1 tabla para la N:M (PRODUCTO_PEDIDO) = 5. Las 1:N son FK (`idCategoría`, `idUsuario`)." },
+      { t: "quiz", q: "Un compañero guarda el producto dentro de `pedido(id, fecha, idProducto)`. Al meter el 2.º producto del pedido 1:", code: "INSERT INTO pedido VALUES (1, '2026-03-01', 1);\nINSERT INTO pedido VALUES (1, '2026-03-01', 3);", ops: ["Error: UNIQUE constraint failed: pedido.id", "Se guardan los dos productos", "Se sustituye el producto"], ok: 0, ref: "t2m5_tienda_mal", error: true, exp: "Una fila por pedido = un producto por pedido. La N:M necesita su propia tabla (diap. 56)." },
+      { t: "resultado", q: "¿Qué productos ha pedido cada usuario? (Marta no tiene pedidos)", code: "SELECT u.nombre AS usuario, pe.id AS pedido,\n       p.nombre AS producto, pp.cantidad\nFROM usuario u\nJOIN pedido pe ON pe.idUsuario = u.id\nJOIN producto_pedido pp ON pp.idPedido = pe.id\nJOIN producto p ON p.id = pp.idProducto\nORDER BY u.nombre, pe.id, p.nombre;", ops: ["ref:t2m5_tienda", { cols: ["usuario", "pedido", "producto", "cantidad"], filas: [["Ana", "1", "La Puerta de Ishtar", "1"], ["Ana", "3", "Ishtar: Pantalla", "1"], ["Luis", "2", "Ablaneda", "2"]] }], ok: 0, ref: "t2m5_tienda", exp: "Cuatro filas: el pedido 1 de Ana tiene **dos** productos (por eso hacía falta PRODUCTO_PEDIDO). Marta no sale: el JOIN solo deja a quien tiene pedidos." },
+      { t: "quiz", q: "¿Por qué PRODUCTO_PEDIDO tiene un **precio** si PRODUCTO ya tiene uno?", ops: ["Es el precio en el momento de la compra (puede cambiar después)", "Es un error de diseño", "Para que la consulta sea más rápida"], ok: 0, exp: "Es un atributo de la relación: lo que costó **en ese pedido**. Si mañana sube el precio, los pedidos antiguos no deben cambiar." }
+    ]}
+  ],
+  duelo: [
+    { q: "Entidad →", ops: ["Una tabla", "Una FK", "Una columna"], ok: 0 },
+    { q: "PK de una débil:", ops: ["Clave del fuerte + discriminante", "Solo el discriminante", "Subrogada"], ok: 0 },
+    { q: "1:N → la FK va en…", ops: ["El lado N", "El lado 1", "Una tabla nueva"], ok: 0 },
+    { q: "N:M →", ops: ["Tabla nueva", "FK en el lado N", "Nada"], ok: 0 },
+    { q: "1:1 con mínimas distintas: FK en…", ops: ["La de mínima 0", "La de mínima 1", "Las dos"], ok: 0 },
+    { q: "Lo que hace 1:1 a una FK:", ops: ["UNIQUE", "CHECK", "DEFAULT"], ok: 0, mono: true },
+    { q: "Ternaria →", ops: ["Tabla con las 3 claves", "Tres FK en una entidad", "Una herencia"], ok: 0 },
+    { q: "PK de una subclase:", ops: ["La de la superclase", "Una nueva", "Ninguna"], ok: 0 },
+    { q: "Atributos de una N:M van en…", ops: ["La tabla nueva", "La primera entidad", "Se pierden"], ok: 0 },
+    { q: "Atributos de una 1:N van en…", ops: ["El lado N", "El lado 1", "Tabla nueva"], ok: 0 },
+    { q: "Tablas de la universidad:", ops: ["9", "6", "12"], ok: 0 },
+    { q: "Tablas de la tienda (diap. 60):", ops: ["5", "4", "6"], ok: 0 },
+    { q: "Multivalorado →", ops: ["Tabla aparte", "Columna con comas", "tel1, tel2, tel3"], ok: 0 },
+    { q: "grupo.asignatura_id es…", ops: ["FK de una 1:N", "PK", "Tabla N:M"], ok: 0, mono: false },
+    { q: "Listar tablas en SQLite:", ops: ["sqlite_master", "SHOW TABLES", "information_schema"], ok: 0, mono: true },
+    { q: "Paso a tablas: del nivel…", ops: ["Conceptual al lógico", "Lógico al físico", "Físico al conceptual"], ok: 0 }
+  ]
+};
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="bbdd_t"+MISION.tema+"_m"+MISION.num;
+/*MOTOR-INICIO*/
+var SAL=(typeof SALIDAS!=="undefined")?SALIDAS:{};
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="on")for(var ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k==="html")e.innerHTML=attrs[k];else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function md(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+// --- resaltado: SQL (por defecto), XML/DTD y JSON. LANG lo fija cada ejercicio (ej.lang).
+var LANG="sql";
+var SQLKW=/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|AS|ON|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|NATURAL|USING|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|OFFSET|DISTINCT|ALL|UNION|INTERSECT|EXCEPT|EXISTS|CASE|WHEN|THEN|ELSE|END|INSERT|INTO|VALUES|DEFAULT|UPDATE|SET|DELETE|CREATE|TABLE|VIEW|INDEX|UNIQUE|DROP|ALTER|RENAME|TO|ADD|COLUMN|IF|PRIMARY|FOREIGN|KEY|REFERENCES|CHECK|CONSTRAINT|AUTOINCREMENT|CASCADE|RESTRICT|ACTION|NO|TEMP|REPLACE|PRAGMA|BEGIN|COMMIT|ROLLBACK|TRANSACTION|GRANT|REVOKE|COLLATE|DEFERRABLE|INITIALLY|DEFERRED|INTEGER|INT|TEXT|REAL|BLOB|NUMERIC|VARCHAR|CHAR|DATE|TIME|TIMESTAMP|DECIMAL|BOOLEAN|SMALLINT|COUNT|SUM|AVG|MIN|MAX|GROUP_CONCAT|TRUE|FALSE)\b/gi;
+function hlSql(l){var e=esc(l),cmt="";var m=e.match(/^(.*?)(--.*)$/);if(m&&(m[1].split("'").length%2===1)){e=m[1];cmt='<span class="c">'+m[2]+'</span>'}
+ var ss=[];e=e.replace(/'[^']*'|"[^"]*"/g,function(s){ss.push(s);return "\u0001"+String.fromCharCode(0xE000+ss.length-1)+"\u0002"});
+ e=e.replace(SQLKW,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+ e=e.replace(/\u0001([\uE000-\uF8FF])\u0002/g,function(_,i){var s=ss[i.charCodeAt(0)-0xE000];return s.charAt(0)==='"'?'<span class="t">'+s+'</span>':'<span class="s">'+s+'</span>'});return e+cmt}
+function hlXml(l){var e=esc(l);if(/^\s*&lt;!--/.test(e))return '<span class="c">'+e+'</span>';
+ return e.replace(/(&lt;[!?\/]?)([\w:.\-#]+)/g,'$1<span class="k">$2</span>').replace(/([\w:\-]+)=("[^"]*"|'[^']*')/g,'<span class="t">$1</span>=<span class="s">$2</span>').replace(/(#PCDATA|#REQUIRED|#IMPLIED|CDATA)/g,'<span class="n">$1</span>')}
+function hlJson(l){var e=esc(l);return e.replace(/("[^"]*")(\s*:)?/g,function(_,s,c){return c?'<span class="t">'+s+'</span>'+c:'<span class="s">'+s+'</span>'}).replace(/\b(true|false|null)\b/g,'<span class="k">$1</span>').replace(/(:\s*)(-?\d+(?:\.\d+)?)/g,'$1<span class="n">$2</span>')}
+function hlTexto(l){return esc(l)}
+function hlJava(l){return LANG==="xml"?hlXml(l):(LANG==="json"?hlJson(l):(LANG==="texto"?hlTexto(l):hlSql(l)))}
+function fmtCode(src,opts){opts=opts||{};var out="";src.split("\n").forEach(function(l,i){var cls="ln"+(opts.pick?" pick":"");out+='<span class="'+cls+'" data-i="'+i+'">'+(opts.num?'<span class="num">'+(i+1)+'</span>':'')+(hlJava(l)||' ')+'</span>'});return '<pre>'+out+'</pre>'}
+// --- tablas: {cols:[...], filas:[[...]], pk:[nombres], titulo:"empleados"} o "ref:clave" (resultado real de salidas.json)
+function tablaDe(t){if(typeof t==="string"){var k=t.replace(/^ref:/,""),r=SAL[k];if(!r)return {cols:["?"],filas:[["falta la referencia "+k]]};return {cols:r.cols||[],filas:r.filas||[],titulo:null}}return t}
+function fmtTabla(t,opts){opts=opts||{};t=tablaDe(t);var w=h("div",{class:"tw"});if(t.titulo||opts.titulo)w.appendChild(h("div",{class:"cap"},[opts.titulo||t.titulo]));
+ if(!t.filas.length&&opts.vacia!==false){var tb0=h("table",{class:"t"});var tr0=h("tr");t.cols.forEach(function(c){tr0.appendChild(h("th",{},[c]))});tb0.appendChild(tr0);w.appendChild(tb0);w.appendChild(h("div",{class:"vacio-t"},["(0 filas)"]));return w}
+ var tb=h("table",{class:"t"+(t.cols.length>=5?" ancha":"")}),tr=h("tr");if(opts.num)tr.appendChild(h("th",{},["#"]));t.cols.forEach(function(c){tr.appendChild(h("th",{},[c]))});tb.appendChild(tr);
+ var pk=t.pk||[];t.filas.forEach(function(f,i){var r=h("tr",{"data-i":i,class:opts.pick?"pick":""});if(opts.num)r.appendChild(h("td",{class:"null"},[String(i+1)]));f.forEach(function(v,j){r.appendChild(h("td",{class:(v==="NULL"?"null":"")+(pk.indexOf(t.cols[j])>=0?" pk":"")},[String(v)]))});tb.appendChild(r)});
+ w.appendChild(tb);return w}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+function feedback(cont,ok,txt,exp,p){var f=h("div",{class:"fb "+(ok?"ok":"bad")},[h("b",{},[ok?"Correcto"+(p?" · +"+p+" pt":""):"No es eso"]),h("span",{html:md(txt||"")})]);if(exp&&ok)f.appendChild(h("div",{class:"exp",html:md(exp)}));cont.appendChild(f);return f}
+function tablas(card,ej){(ej.tablas||[]).forEach(function(t){card.appendChild(fmtTabla(t))})}
+function tarjeta(cont,tag,ej){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[tag]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));return card}
+function siguiente(card,onNext){card.appendChild(h("button",{class:"btn",on:{click:onNext}},["Siguiente"]))}
+
+var TIPOS={};
+
+// quiz: opciones A/B/C/D o V/F
+TIPOS.quiz=function(ej,cont,onRes,onNext){var intentos=0,esVF=ej.ops.length===2&&/^(Verdadero|Falso)$/.test(ej.ops[0]);
+ var card=tarjeta(cont,ej.tag||(esVF?"VERDADERO O FALSO":"ELIGE"),ej);
+ var orden=(ej.fijo||esVF)?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));
+ var grid=h("div",{class:"ops"+(ej.ops.length===2?" c2":"")});card.appendChild(grid);var fin=false;
+ orden.forEach(function(i){var b=h("button",{class:"op"+(ej.mono?" mono":""),html:md(ej.ops[i])});b.addEventListener("click",function(){if(fin)return;intentos++;
+   if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+   else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+
+// ficha: explicación breve ANTES de los retos que la usan (no puntúa). {t:"ficha", titulo, txt, tablas?, code?}
+TIPOS.ficha=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"FICHA"]));
+ if(ej.titulo)card.appendChild(h("h2",{},[ej.titulo]));card.appendChild(h("p",{html:md(ej.txt)}));tablas(card,ej);if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));if(ej.txt2)card.appendChild(h("p",{html:md(ej.txt2)}));
+ card.appendChild(h("button",{class:"btn",on:{click:function(){onRes(true);onNext()}}},["Entendido"]))};
+
+// filas: toca las filas de la tabla que devuelve (o que cambia, o que borra) la consulta. ok = índices (0..n-1)
+TIPOS.filas=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"¿QUÉ FILAS?"]));if(ej.q)card.appendChild(h("p",{html:md(ej.q)}));
+ if(ej.code)card.appendChild(h("div",{html:fmtCode(ej.code)}));
+ card.appendChild(h("p",{class:"mut"},[ej.ayuda||"Toca las filas que cumplen la consulta (puede ser ninguna). Vuelve a tocar para quitar."]));
+ var sel={},intentos=0,fin=false,tw=fmtTabla(ej.tabla,{pick:true,titulo:ej.titulo});card.appendChild(tw);
+ var filasDom=tw.querySelectorAll("tr[data-i]");
+ filasDom.forEach(function(r){r.addEventListener("click",function(){if(fin)return;var i=+r.getAttribute("data-i");if(sel[i]){delete sel[i];r.classList.remove("sel")}else{sel[i]=1;r.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function marcar(final){filasDom.forEach(function(r){var i=+r.getAttribute("data-i"),esOk=ej.ok.indexOf(i)>=0;r.classList.remove("ok","bad","falta");if(sel[i])r.classList.add(esOk?"ok":"bad");else if(final&&esOk)r.classList.add("ok");else if(!final&&esOk&&intentos>=2)r.classList.add("falta")})}
+ function comprobar(){if(fin)return;intentos++;fb.innerHTML="";var mias=Object.keys(sel).map(Number);
+   var ok=mias.length===ej.ok.length&&mias.every(function(i){return ej.ok.indexOf(i)>=0});
+   if(ok){fin=true;btn.remove();marcar(true);var p=acierto(intentos);feedback(fb,true,ej.ok.length?ej.ok.length+" fila(s).":"Ninguna fila: resultado vacío.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();sel={};ej.ok.forEach(function(i){sel[i]=1});marcar(true);var f=feedback(fb,false,"Estas eran las filas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();marcar(false);var sobran=mias.filter(function(i){return ej.ok.indexOf(i)<0}).length,faltan=ej.ok.filter(function(i){return mias.indexOf(i)<0}).length;
+     feedback(fb,false,(sobran?sobran+" fila(s) sobran (en rojo). ":"")+(faltan?"Faltan "+faltan+" fila(s)"+(intentos>=2?" (recuadradas)":"")+".":"")+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// resultado: ¿qué tabla devuelve? Opciones = tablas ({cols,filas} o "ref:clave")
+TIPOS.resultado=function(ej,cont,onRes,onNext){var intentos=0,fin=false;var card=tarjeta(cont,ej.tag||"¿QUÉ DEVUELVE?",ej);
+ var orden=ej.fijo?ej.ops.map(function(o,i){return i}):shuffle(ej.ops.map(function(o,i){return i}));var grid=h("div",{class:"ops"});card.appendChild(grid);
+ orden.forEach(function(i,pos){var b=h("button",{class:"op tabla"});b.appendChild(h("div",{class:"mut",style:"font-size:13px"},["Opción "+"ABCDEF".charAt(pos)]));b.appendChild(fmtTabla(ej.ops[i]));
+   b.addEventListener("click",function(){if(fin)return;intentos++;if(i===ej.ok){fin=true;b.classList.add("ok");var p=acierto(intentos);feedback(card,true,"",ej.exp,p);onRes(true);siguiente(card,onNext)}
+     else{b.classList.add("bad");b.disabled=true;fallo();feedback(card,false,(ej.pistas&&ej.pistas[i])||ej.pista||"Prueba otra.",null)}});grid.appendChild(b)})};
+// ordena: Parsons (ordenar líneas, con distractores)
+TIPOS.ordena=function(ej,cont,onRes,onNext){var card=tarjeta(cont,"ORDENA",ej);var txt=!!ej.texto;
+ var todas=shuffle(ej.lineas.concat(ej.extra||[])),usadas=[],intentos=0,fin=false;
+ card.appendChild(h("p",{class:"mut"},[(txt?"Toca los pasos en orden.":"Toca las líneas en orden.")+" Toca una línea puesta para quitarla."+(ej.extra&&ej.extra.length?" Sobran "+ej.extra.length+".":"")]));
+ var progBox=h("div",{class:"prog-lines"+(txt?" txt":"")}),chips=h("div",{class:"chips"});card.appendChild(progBox);card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fbBox=h("div");card.appendChild(fbBox);
+ function pintar(marcas){progBox.innerHTML="";if(!usadas.length)progBox.appendChild(h("div",{class:"vacio"},["(vacío)"]));
+   usadas.forEach(function(idx,pos){var d=h("div",{class:marcas?marcas[pos]:"",html:txt?md(todas[idx]):hlJava(todas[idx]),on:{click:function(){if(fin)return;usadas.splice(pos,1);pintar()}}});progBox.appendChild(d)});
+   chips.innerHTML="";todas.forEach(function(l,idx){var used=usadas.indexOf(idx)>=0;chips.appendChild(h("button",{class:"chip"+(txt?" txt":"")+(used?" used":""),html:txt?md(l):hlJava(l),on:{click:function(){if(fin||used)return;usadas.push(idx);pintar()}}}))})}
+ function comprobar(){if(fin||!usadas.length)return;intentos++;fbBox.innerHTML="";var mio=usadas.map(function(i){return todas[i]});
+   var marcas=mio.map(function(l,i){return l===ej.lineas[i]?"ok":"bad"}),malas=marcas.filter(function(m){return m==="bad"}).length+Math.max(0,ej.lineas.length-mio.length);
+   pintar(marcas);
+   if(!malas&&mio.length===ej.lineas.length){fin=true;btn.remove();var p=acierto(intentos);feedback(fbBox,true,"Orden correcto.",ej.exp,p);onRes(true);siguiente(fbBox,onNext)}
+   else{fallo();var msg=mio.length<ej.lineas.length?"Faltan "+(ej.lineas.length-mio.length)+" línea(s).":(mio.length>ej.lineas.length?"Sobran líneas: alguna es un distractor.":malas+" línea(s) fuera de sitio (en rojo).");
+     if(intentos>=3){fin=true;btn.remove();usadas=ej.lineas.map(function(l){return todas.indexOf(l)});pintar(ej.lineas.map(function(){return "ok"}));var f=feedback(fbBox,false,"Este era el orden. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fbBox,onNext)}
+     else feedback(fbBox,false,msg+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// hueco: rellenar huecos ___ del código con fichas
+TIPOS.hueco=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["RELLENA"]));card.appendChild(h("p",{html:md(ej.q||"Toca un hueco y luego la ficha que va en él.")}));
+ var n=ej.huecos.length,valores=new Array(n).fill(null),cur=0,intentos=0,fin=false;
+ var pre=h("div");card.appendChild(pre);
+ var fichas=shuffle(ej.huecos.concat(ej.chips||[])),chips=h("div",{class:"chips"});card.appendChild(chips);
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){var k=0;var html="";ej.code.split("\n").forEach(function(l){var e=hlJava(l);while(e.indexOf("___")>=0){var i=k++;var v=valores[i];var cls="slot"+(v!==null?" full":"")+(i===cur&&!fin?" cur":"")+(marcas?" "+marcas[i]:"");e=e.replace("___",'<span class="'+cls+'" data-i="'+i+'">'+(v!==null?esc(v):"?")+'</span>')}html+='<span class="ln">'+(e||' ')+'</span>'});pre.innerHTML='<pre>'+html+'</pre>';
+   pre.querySelectorAll(".slot").forEach(function(s){s.addEventListener("click",function(){if(fin)return;var i=+s.getAttribute("data-i");if(valores[i]!==null){valores[i]=null}cur=i;pintar()})});
+   chips.innerHTML="";fichas.forEach(function(f,idx){var usada=valores.some(function(v,i){return v===f&&contar(f,i)});chips.appendChild(h("button",{class:"chip"+(usada?" used":""),html:hlJava(f),on:{click:function(){if(fin||usada)return;var i=cur;if(valores[i]!==null){i=valores.indexOf(null);if(i<0)return}valores[i]=f;var sig=valores.indexOf(null);cur=sig<0?i:sig;pintar()}}}))})}
+ function contar(f,i){var ocup=valores.filter(function(v){return v===f}).length,disp=fichas.filter(function(x){return x===f}).length;return ocup>=disp}
+ function comprobar(){if(fin)return;if(valores.indexOf(null)>=0){fb.innerHTML="";feedback(fb,false,"Faltan huecos por rellenar.",null);return}intentos++;fb.innerHTML="";
+   var marcas=valores.map(function(v,i){return v===ej.huecos[i]?"ok":"bad"}),mal=marcas.filter(function(m){return m==="bad"}).length;pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Código completo.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();valores=ej.huecos.slice();pintar(ej.huecos.map(function(){return "ok"}));var f=feedback(fb,false,"Así quedaba. "+(ej.pista||""),null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,mal+" hueco(s) en rojo. Toca uno para cambiarlo."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ pintar()};
+
+// caza: tocar la(s) línea(s) con el error o el smell
+TIPOS.caza=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},[ej.tag||"CAZA EL ERROR"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var sel={},intentos=0,fin=false,pre=h("div",{html:fmtCode(ej.code,{pick:true,num:true})});card.appendChild(pre);
+ card.appendChild(h("p",{class:"mut"},["Toca la línea (o líneas: "+ej.malas.length+") que tiene el problema."]));
+ pre.querySelectorAll(".ln").forEach(function(l){l.addEventListener("click",function(){if(fin)return;var i=+l.getAttribute("data-i");if(sel[i]){delete sel[i];l.classList.remove("sel")}else{sel[i]=1;l.classList.add("sel")}})});
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function comprobar(){if(fin)return;var mias=Object.keys(sel).map(Number);if(!mias.length)return;intentos++;fb.innerHTML="";
+   var ok=mias.length===ej.malas.length&&mias.every(function(i){return ej.malas.indexOf(i)>=0});
+   pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("ok","bad");if(sel[i])l.classList.add(ej.malas.indexOf(i)>=0?"ok":"bad")});
+   if(ok){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Línea(s) "+ej.malas.map(function(i){return i+1}).join(", ")+".",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();pre.querySelectorAll(".ln").forEach(function(l){var i=+l.getAttribute("data-i");l.classList.remove("sel","bad","ok");if(ej.malas.indexOf(i)>=0)l.classList.add("ok")});var f=feedback(fb,false,"Era la línea "+ej.malas.map(function(i){return i+1}).join(", ")+".",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();feedback(fb,false,"No es esa."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}};
+
+// empareja: izquierda fija, derecha barajada
+TIPOS.empareja=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["EMPAREJA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var n=ej.pares.length,der=shuffle(ej.pares.map(function(p,i){return i})),enlace={},selI=null,intentos=0,fin=false,grid=h("div",{class:"pares"});card.appendChild(grid);
+ card.appendChild(h("p",{class:"mut"},["Toca uno de la izquierda y luego su pareja de la derecha."]));
+ var btn=h("button",{class:"btn",on:{click:comprobar}},["Comprobar"]);card.appendChild(btn);var fb=h("div");card.appendChild(fb);
+ function pintar(marcas){grid.innerHTML="";for(var r=0;r<n;r++)(function(r){var i=r,j=der[r];
+   var usadoJ=Object.keys(enlace).some(function(k){return enlace[k]===j});
+   var bi=h("button",{class:"par"+(selI===i?" sel":"")+(enlace[i]!==undefined?" link":"")+(marcas?" "+marcas[i]:""),html:md(ej.pares[i][0])+(enlace[i]!==undefined?'<small>→ '+md(ej.pares[enlace[i]][1])+'</small>':''),on:{click:function(){if(fin)return;if(enlace[i]!==undefined){delete enlace[i]}selI=i;pintar()}}});
+   var bj=h("button",{class:"par"+(usadoJ?" link":""),html:md(ej.pares[j][1]),on:{click:function(){if(fin||selI===null||usadoJ)return;enlace[selI]=j;selI=null;var libre=-1;for(var q=0;q<n;q++)if(enlace[q]===undefined){libre=q;break}selI=libre>=0?libre:null;pintar()}}});
+   grid.appendChild(bi);grid.appendChild(bj)})(r)}
+ function comprobar(){if(fin)return;if(Object.keys(enlace).length<n){fb.innerHTML="";feedback(fb,false,"Faltan parejas.",null);return}intentos++;fb.innerHTML="";
+   var marcas=[],mal=0;for(var i=0;i<n;i++){var ok=enlace[i]===i;marcas.push(ok?"ok":"bad");if(!ok)mal++}pintar(marcas);
+   if(!mal){fin=true;btn.remove();var p=acierto(intentos);feedback(fb,true,"Todas las parejas bien.",ej.exp,p);onRes(true);siguiente(fb,onNext)}
+   else if(intentos>=3){fin=true;btn.remove();fallo();for(var q=0;q<n;q++)enlace[q]=q;pintar(ej.pares.map(function(){return "ok"}));var f=feedback(fb,false,"Estas eran las parejas.",null);f.appendChild(h("div",{class:"exp",html:md(ej.exp||"")}));onRes(true);siguiente(fb,onNext)}
+   else{fallo();for(var q2=0;q2<n;q2++)if(marcas[q2]==="bad")delete enlace[q2];selI=null;setTimeout(function(){pintar()},900);feedback(fb,false,mal+" pareja(s) mal (en rojo); se han soltado."+(intentos>=2&&ej.pista?" Pista: "+ej.pista:""),null)}}
+ selI=0;pintar()};
+
+// clasifica: un item cada vez, elige la caja (feedback inmediato; puntúa al final)
+TIPOS.clasifica=function(ej,cont,onRes,onNext){var card=h("div",{class:"card"});cont.appendChild(card);card.appendChild(h("span",{class:"tag"},["CLASIFICA"]));card.appendChild(h("p",{html:md(ej.q)}));
+ var items=shuffle(ej.items),k=0,errores=0,item=h("div",{class:"item"}),grid=h("div",{class:"ops"+(ej.cajas.length===2?" c2":(ej.cajas.length===3?" c3":""))}),fb=h("div"),bar=h("div",{class:"barra"},[h("i",{style:"width:0%"})]);
+ card.appendChild(bar);card.appendChild(item);card.appendChild(grid);card.appendChild(fb);
+ function mostrar(){fb.innerHTML="";bar.firstChild.style.width=Math.round(100*k/items.length)+"%";
+   if(k>=items.length){item.innerHTML="";grid.innerHTML="";var p=errores===0?acierto(1):(errores<=1?acierto(2):(errores<=2?acierto(3):(fallo(),0)));feedback(fb,true,items.length+" elementos, "+errores+" error(es).",ej.exp,p);onRes(true);siguiente(fb,onNext);return}
+   item.innerHTML=md(items[k][0]);grid.innerHTML="";var done=false;
+   ej.cajas.forEach(function(c,ci){var b=h("button",{class:"op",html:md(c)});b.addEventListener("click",function(){if(done)return;done=true;var ok=ci===items[k][1];if(ok){b.classList.add("ok");vibra(20)}else{b.classList.add("bad");errores++;vibra([60,40,60]);grid.children[items[k][1]].classList.add("ok");if(items[k][2])feedback(fb,false,items[k][2],null)}setTimeout(function(){k++;mostrar()},ok?400:1800)});grid.appendChild(b)})}
+ mostrar()};
+
+function ejercicio(ej,cont,onRes,onNext){LANG=ej.lang||"sql";var f=TIPOS[ej.t];if(!f){cont.appendChild(h("div",{class:"card"},["Tipo desconocido: "+ej.t]));return}f(ej,cont,onRes,onNext)}
+
+/*MOTOR-FIN*/
+var est=load()||{pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};
+var racha=0;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(est))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function hdr(){$("#hpts").textContent=est.pts+" pt";$("#hracha").textContent="🔥 "+racha}
+// ------------------------------------------------------------ pantallas
+function home(){$("#back").style.visibility="hidden";$("#htitle").textContent="Tema "+MISION.tema+" · Misión "+MISION.num;
+ var app=$("#app");app.innerHTML="";
+ var total=0,hechos=0;MISION.niveles.forEach(function(nv){nv.ejercicios.forEach(function(e,k){total++;if(est.hechos[nv.id+"_"+k])hechos++})});
+ app.appendChild(h("div",{class:"card"},[h("span",{class:"tag"},["MISIÓN "+MISION.num]),h("h1",{},[MISION.titulo]),h("p",{html:md(MISION.intro)}),
+   h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*hechos/Math.max(1,total))+"%"})]),
+   h("p",{class:"mut"},[hechos+" de "+total+" retos · Mejor racha: "+est.mejorRacha+" · Mejor duelo: "+est.mejorDuelo+" pt"]),
+   hechos===total&&total?h("div",{class:"logro"},["🏆 Misión completada. Repite el duelo para subir tu marca."]):null]));
+ MISION.niveles.forEach(function(nv,i){var hd=nv.ejercicios.filter(function(e,k){return est.hechos[nv.id+"_"+k]}).length;
+   app.appendChild(h("div",{class:"card nivel",on:{click:function(){nivel(i)}}},[h("div",{class:"ic"},[nv.icono]),h("div",{class:"n"},[h("b",{},[nv.titulo]),h("span",{class:"prog"},[hd+" / "+nv.ejercicios.length+(hd===nv.ejercicios.length?" ✓":"")])]),h("span",{},["›"])]))});
+ app.appendChild(h("div",{class:"card nivel",on:{click:duelo}},[h("div",{class:"ic"},["⚡"]),h("div",{class:"n"},[h("b",{},["Duelo de 60 segundos"]),h("span",{class:"prog"},["Preguntas rápidas de toda la misión"])]),h("span",{},["›"])]));
+ app.appendChild(h("p",{class:"mut",style:"text-align:center"},["Añádela a la pantalla de inicio (Compartir → Añadir a inicio) y funciona sin conexión."]));
+ app.appendChild(h("button",{class:"btn sec",on:{click:function(){if(confirm("¿Borrar puntos y progreso de esta misión?")){est={pts:0,hechos:{},mejorRacha:0,mejorDuelo:0};save();home();hdr()}}}},["Reiniciar progreso"]));
+ hdr()}
+
+function nivel(i){var nv=MISION.niveles[i],k=0;$("#back").style.visibility="visible";$("#htitle").textContent=nv.titulo;
+ while(k<nv.ejercicios.length&&est.hechos[nv.id+"_"+k])k++; if(k>=nv.ejercicios.length)k=0;
+ function paso(){var app=$("#app");app.innerHTML="";window.scrollTo(0,0);
+   if(k>=nv.ejercicios.length){app.appendChild(h("div",{class:"card"},[h("h2",{},["Nivel completado"]),h("div",{class:"big"},["🏁"]),h("p",{},["Racha actual: "+racha+" · Puntos: "+est.pts]),h("button",{class:"btn",on:{click:home}},["Volver a la misión"])]));return}
+   app.appendChild(h("div",{class:"barra"},[h("i",{style:"width:"+Math.round(100*k/nv.ejercicios.length)+"%"})]));
+   var ej=nv.ejercicios[k];
+   ejercicio(ej,app,function(ok){if(ok){est.hechos[nv.id+"_"+k]=1;save()}},function(){k++;paso()})}
+ paso()}
+
+// ------------------------------------------------------------ puntuación
+function acierto(intentos){var p=intentos===1?10:(intentos===2?5:2);est.pts+=p;racha++;if(racha>est.mejorRacha)est.mejorRacha=racha;save();hdr();vibra(30);return p}
+function fallo(){racha=0;hdr();vibra([60,40,60])}
+// ------------------------------------------------------------ tipos de ejercicio
+// ------------------------------------------------------------ duelo 60 s
+function duelo(){$("#back").style.visibility="visible";$("#htitle").textContent="Duelo de 60 s";
+ var pool=shuffle(MISION.duelo.map(function(i){return i})),app=$("#app"),pts=0,t=60,timer=null,k=0;
+ app.innerHTML="";var tm=h("div",{class:"timer"},["60"]),sc=h("div",{class:"big"},["0"]),box=h("div");app.appendChild(h("div",{class:"card"},[tm,sc]));app.appendChild(box);
+ function fin(){clearInterval(timer);box.innerHTML="";var nuevo=pts>est.mejorDuelo;if(nuevo)est.mejorDuelo=pts;est.pts+=pts;save();hdr();box.appendChild(h("div",{class:"card"},[h("h2",{},["Tiempo"]),h("p",{},["Has hecho "+pts+" puntos (mejor: "+est.mejorDuelo+")."]),nuevo?h("div",{class:"logro"},["🥇 Nueva marca personal"]):null,h("button",{class:"btn",on:{click:duelo}},["Otra vez"]),h("button",{class:"btn sec",on:{click:home}},["Volver"])]))}
+ timer=setInterval(function(){t--;tm.textContent=String(t);if(t<=0)fin()},1000);
+ function sig(){if(k>=pool.length)k=0;var q=pool[k++];box.innerHTML="";LANG=q.lang||"sql";var card=h("div",{class:"card"});box.appendChild(card);card.appendChild(h("p",{html:md(q.q)}));if(q.code)card.appendChild(h("div",{html:fmtCode(q.code)}));
+   var grid=h("div",{class:"ops"+(q.ops.length===2?" c2":"")});card.appendChild(grid);var done=false;
+   shuffle(q.ops.map(function(o,i){return i})).forEach(function(i){var b=h("button",{class:"op"+(q.mono?" mono":""),html:md(q.ops[i])});b.addEventListener("click",function(){if(done)return;done=true;if(i===q.ok){pts+=3;b.classList.add("ok")}else{pts=Math.max(0,pts-1);b.classList.add("bad")}sc.textContent=String(pts);setTimeout(sig,i===q.ok?350:900)});grid.appendChild(b)})}
+ sig()}
+
+
+$("#back").addEventListener("click",function(){home();window.scrollTo(0,0)});
+home();
+})();
+</script>
+</body>
+</html>
